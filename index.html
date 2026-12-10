@@ -82,7 +82,9 @@ body:not(.canedit) .aksi{display:none!important}
     <a class="nav-link active" data-page="dash"><i class="bi bi-speedometer2"></i> Dashboard</a>
     <a class="nav-link" data-page="data"><i class="bi bi-box-seam"></i> Data Spare Part</a>
     <a class="nav-link" data-page="kriteria"><i class="bi bi-sliders"></i> Kriteria &amp; Bobot</a>
+    <a class="nav-link" data-page="hitung"><i class="bi bi-bar-chart-steps"></i> Perhitungan SAW</a>
     <a class="nav-link" data-page="proses"><i class="bi bi-calculator"></i> Proses SAW</a>
+    <a class="nav-link" data-page="hasil"><i class="bi bi-trophy"></i> <span>Hasil Penentuan Sparepart Prioritas</span></a>
     <a class="nav-link" data-page="laporan"><i class="bi bi-file-earmark-text"></i> Laporan</a>
   </nav>
   <button class="btn btn-sm btn-outline-light m-3 mt-auto adm" onclick="resetData()"><i class="bi bi-arrow-counterclockwise"></i> Reset data contoh</button>
@@ -132,11 +134,31 @@ body:not(.canedit) .aksi{display:none!important}
     </div>
   </section>
 
+  <section id="hitung" class="page d-none">
+    <div class="card mb-3"><div class="card-header">Rumus Simple Additive Weighting (SAW)</div>
+      <div class="card-body"><div class="row g-3 text-center">
+        <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small mb-1">Normalisasi kriteria <b>benefit</b></div><div class="fs-5">r = x / <span class="text-nowrap">maks(x)</span></div></div></div>
+        <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small mb-1">Normalisasi kriteria <b>cost</b></div><div class="fs-5">r = <span class="text-nowrap">min(x)</span> / x</div></div></div>
+        <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small mb-1">Skor preferensi</div><div class="fs-5">V = &Sigma; (w &times; r)</div></div></div>
+      </div><div class="small text-muted mt-3">x = nilai kriteria, r = nilai normalisasi, w = bobot kriteria. Skor V terbesar berarti prioritas restock tertinggi. Untuk kriteria cost, nilai 0 dianggap kondisi terbaik (r = 1).</div></div></div>
+    <div class="card"><div class="card-header d-flex align-items-center flex-wrap gap-2">Rincian perhitungan per spare part
+      <div class="ms-auto d-flex align-items-center gap-2"><label class="small text-muted mb-0" for="selPart">Spare part</label><select id="selPart" class="form-select form-select-sm w-auto" onchange="renderHitung()"></select></div></div>
+      <div class="card-body" id="hitungBody"></div></div>
+  </section>
+
   <section id="proses" class="page d-none">
     <div class="card mb-3"><div class="card-header">1. Matriks keputusan (X)</div><div class="table-responsive"><table class="table table-sm mb-0 small text-center" id="tX"></table></div></div>
     <div class="card mb-3"><div class="card-header">2. Matriks normalisasi (R)</div><div class="table-responsive"><table class="table table-sm mb-0 small text-center" id="tR"></table></div></div>
     <div class="card"><div class="card-header">3. Skor preferensi (V) &amp; ranking</div><div class="table-responsive"><table class="table mb-0 align-middle" id="tV"></table></div></div>
   </section>
+  <section id="hasil" class="page d-none">
+    <div class="row g-3 mb-3" id="hasilTop"></div>
+    <div class="card"><div class="card-header d-flex align-items-center flex-wrap gap-2">Daftar hasil penentuan sparepart prioritas
+      <div class="ms-auto d-flex align-items-center gap-2"><label class="small text-muted mb-0" for="fPri">Tampilkan</label>
+        <select id="fPri" class="form-select form-select-sm w-auto" onchange="renderHasil()"><option value="">Semua prioritas</option><option value="Tinggi">Prioritas tinggi</option><option value="Sedang">Prioritas sedang</option><option value="Rendah">Prioritas rendah</option></select></div></div>
+      <div class="table-responsive"><table class="table align-middle mb-0" id="tHasil"></table></div></div>
+  </section>
+
   <section id="laporan" class="page d-none">
     <div class="card">
       <div class="card-header d-flex align-items-center gap-2 no-print">Laporan prioritas restock
@@ -303,6 +325,28 @@ function simpanItem() {
 function hapusItem(i) { if (canEdit() && confirm("Hapus " + S.items[i].nama + "?")) { S.items.splice(i, 1); save(); renderAll(); } }
 function resetData() { if (isAdmin() && confirm("Kembalikan ke data contoh? Perubahan Anda akan hilang.")) { localStorage.removeItem("saw_data"); location.reload(); } }
 
+/* ---------- Perhitungan SAW (rincian per spare part) ---------- */
+function renderHitung() {
+  const sel = $("selPart"), it = S.items, kr = S.kr;
+  if (!it.length) { sel.innerHTML = ""; $("hitungBody").innerHTML = '<div class="text-muted text-center py-4">Belum ada data spare part.</div>'; return; }
+  const {R, V, rank} = hitung(), cur = Math.min(+sel.value || 0, it.length - 1), x = it[cur];
+  const fm = n => Number(n).toLocaleString("id-ID");
+  sel.innerHTML = it.map((y, i) => `<option value="${i}" ${i === cur ? "selected" : ""}>${y.kode} - ${y.nama} (peringkat ${rank[i]})</option>`).join("");
+  const rows = kr.map((k, j) => {
+    const col = it.map(y => Number(y.c[j]) || 0), max = Math.max(...col, 0), pos = col.filter(v => v > 0), min = pos.length ? Math.min(...pos) : 1, v = Number(x.c[j]) || 0;
+    const rumus = k.jenis === "benefit" ? (max ? `${fm(v)} / ${fm(max)}` : "0") : (v <= 0 ? "nilai 0, maka r = 1" : `${fm(min)} / ${fm(v)}`);
+    return `<tr><td><b>${k.kode}</b> ${k.nama}</td><td><span class="badge text-bg-${k.jenis === "benefit" ? "info" : "secondary"}">${k.jenis}</span></td>
+      <td class="text-end">${fm(v)}</td><td class="text-end">${k.jenis === "benefit" ? "Maks " + fm(max) : "Min " + fm(min)}</td><td class="text-end"><code>${rumus}</code></td>
+      <td class="text-end">${f4(R[cur][j])}</td><td class="text-end">${k.bobot}</td><td class="text-end fw-semibold">${f4(R[cur][j] * k.bobot)}</td></tr>`;
+  }).join("");
+  const p = prioritas(V[cur]);
+  $("hitungBody").innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle small mb-3">
+    <thead><tr><th>Kriteria</th><th>Jenis</th><th class="text-end">Nilai (x)</th><th class="text-end">Acuan</th><th class="text-end">Rumus r</th><th class="text-end">r</th><th class="text-end">Bobot (w)</th><th class="text-end">w &times; r</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot><tr class="table-light fw-bold"><td colspan="7" class="text-end">Skor V = &Sigma; (w &times; r)</td><td class="text-end">${f4(V[cur])}</td></tr></tfoot></table></div>
+    <div class="small text-muted mb-2">V = ${kr.map((k, j) => `(${k.bobot} &times; ${f4(R[cur][j])})`).join(" + ")} = <b>${f4(V[cur])}</b></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center"><span class="badge text-bg-dark fs-6">Peringkat ${rank[cur]} dari ${it.length}</span>${badge(V[cur])}<span class="small text-muted">${x.nama} (${x.kode})</span></div>`;
+}
+
 /* ---------- Grafik tren (garis) ---------- */
 let trenChart;
 function rnd(a) { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
@@ -342,6 +386,32 @@ function renderTren() {
     options: {interaction: {mode: "index", intersect: false}, plugins: {legend: {position: "bottom"}},
       scales: {y: {beginAtZero: true, title: {display: true, text: "Jumlah (pcs)"}}}}
   });
+}
+
+/* ---------- Hasil penentuan sparepart prioritas ---------- */
+function renderHasil() {
+  const d = dataLaporan(), f = $("fPri").value, bawah = d.filter(x => x.status !== "Aman").length;
+  const n = l => d.filter(x => x.pri === l).length;
+  const rek = x => x.pri === "Tinggi" ? "Restock segera" : x.pri === "Sedang" ? "Restock terjadwal" : "Pantau stok";
+  const t = d[0];
+  const hero = t ? `<div class="col-lg-5"><div class="card h-100 text-white" style="background:linear-gradient(135deg,#0f2a47,#1fa7c9)"><div class="card-body">
+      <div class="small opacity-75 mb-1"><i class="bi bi-trophy-fill text-warning"></i> Prioritas restock utama</div>
+      <h4 class="mb-0">${t.nama}</h4><div class="small opacity-75 mb-3">${t.kode} &middot; Skor V ${f4(t.v)} &middot; ${t.pri}</div>
+      <div class="row text-center g-2"><div class="col-3"><div class="fs-4 fw-bold">${t.sisa}</div><small>Sisa stok</small></div><div class="col-3"><div class="fs-4 fw-bold">${t.min}</div><small>Stok min</small></div>
+        <div class="col-3"><div class="fs-4 fw-bold">${t.po}</div><small>PO tertunda</small></div><div class="col-3"><div class="fs-4 fw-bold">${t.saran}</div><small>Saran pesan</small></div></div></div></div></div>`
+    : `<div class="col-12"><div class="alert alert-secondary mb-0">Belum ada data spare part.</div></div>`;
+  const cnt = (l, c, ico) => `<div class="col-4"><div class="card h-100"><div class="card-body text-center"><i class="bi ${ico} fs-3 text-${c}"></i><div class="fs-2 fw-bold">${n(l)}</div><small class="text-muted">Prioritas ${l.toLowerCase()}</small></div></div></div>`;
+  const kes = t ? `<div class="col-12"><div class="card"><div class="card-body small"><b>Kesimpulan:</b> dari ${d.length} spare part, ${n("Tinggi")} berprioritas tinggi, ${n("Sedang")} sedang, dan ${n("Rendah")} rendah.
+      ${bawah ? `Terdapat <b class="text-danger">${bawah}</b> barang di bawah stok minimum.` : "Tidak ada barang di bawah stok minimum."}
+      Prioritas utama restock adalah <b>${t.nama}</b> dengan skor ${f4(t.v)}.</div></div></div>` : "";
+  $("hasilTop").innerHTML = hero + (t ? `<div class="col-lg-7"><div class="row g-3 h-100">${cnt("Tinggi", "danger", "bi-exclamation-octagon")}${cnt("Sedang", "warning", "bi-exclamation-triangle")}${cnt("Rendah", "success", "bi-check-circle")}${kes}</div></div>` : "");
+  const rows = d.filter(x => !f || x.pri === f);
+  $("tHasil").innerHTML = `<thead><tr><th>Rank</th><th>Spare part</th><th style="min-width:160px">Skor V</th><th>Prioritas</th><th class="text-center">Sisa / Min</th><th class="text-center">PO tertunda</th><th>Rekomendasi</th><th class="text-center">Saran pesan</th></tr></thead><tbody>` +
+    (rows.length ? rows.map(x => `<tr><td><span class="rank ${x.rank <= 3 ? "r" + x.rank : ""}">${x.rank}</span></td><td><b>${x.nama}</b><br><small class="text-muted">${x.kode}</small></td>
+      <td><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height:8px"><div class="progress-bar bg-${x.pri === "Tinggi" ? "danger" : x.pri === "Sedang" ? "warning" : "success"}" style="width:${(x.v * 100).toFixed(1)}%"></div></div><small>${f4(x.v)}</small></div></td>
+      <td>${badge(x.v)}</td><td class="text-center ${x.status === "Aman" ? "" : "text-danger fw-semibold"}">${x.sisa} / ${x.min}${x.status === "Aman" ? "" : ' <i class="bi bi-exclamation-triangle-fill"></i>'}</td>
+      <td class="text-center">${x.po}</td><td>${rek(x)}</td><td class="text-center fw-bold">${x.saran}</td></tr>`).join("")
+      : `<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada spare part pada kategori ini.</td></tr>`) + `</tbody>`;
 }
 
 /* ---------- Laporan ---------- */
@@ -384,8 +454,8 @@ function exportCSV() {
 }
 
 /* ---------- Navigasi ---------- */
-const JUDUL = {dash: "Dashboard", data: "Data Spare Part", kriteria: "Kriteria & Bobot", proses: "Proses SAW", laporan: "Laporan"};
-function renderAll() { renderDash(); renderTren(); renderData(); renderKriteria(); renderProses(); renderLaporan(); }
+const JUDUL = {dash: "Dashboard", data: "Data Spare Part", kriteria: "Kriteria & Bobot", proses: "Proses SAW", hitung: "Perhitungan SAW", hasil: "Hasil Penentuan Sparepart Prioritas", laporan: "Laporan"};
+function renderAll() { renderDash(); renderTren(); renderData(); renderKriteria(); renderHitung(); renderProses(); renderHasil(); renderLaporan(); }
 document.querySelectorAll(".sidebar .nav-link").forEach(a => a.addEventListener("click", () => {
   document.querySelectorAll(".sidebar .nav-link").forEach(x => x.classList.toggle("active", x === a));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("d-none", p.id !== a.dataset.page));
