@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard SAW - Prioritas Restock Spare Part</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--navy:#0f2a47;--navy2:#16385e;--accent:#1fa7c9;--bg:#f2f5f9}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:linear-gradient(180deg,var(--navy),var(--navy2));display:flex;flex-direction:column;z-index:1040;transition:transform .25s}
+.brand{display:flex;gap:12px;align-items:center;color:#fff;padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand i{font-size:1.8rem;color:var(--accent)}
+.brand small{display:block;font-size:.7rem;opacity:.65}
+.sidebar .nav-link{color:rgba(255,255,255,.75);padding:12px 20px;cursor:pointer;display:flex;gap:10px;align-items:center;border-left:3px solid transparent}
+.sidebar .nav-link:hover{background:rgba(255,255,255,.06);color:#fff}
+.sidebar .nav-link.active{background:rgba(31,167,201,.18);color:#fff;border-left-color:var(--accent)}
+.content{margin-left:250px;padding:0 24px 32px}
+.topbar{display:flex;align-items:center;gap:12px;padding:18px 0}
+.card{border:0;border-radius:14px;box-shadow:0 2px 10px rgba(15,42,71,.07)}
+.card-header{background:transparent;font-weight:600;padding:16px 20px;border-bottom:1px solid #eef1f5}
+.stat{display:flex;align-items:center;gap:16px;padding:18px 20px}
+.stat .ico{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:1.5rem;color:#fff}
+.stat h3{margin:0;font-weight:700}
+.stat small{color:#6c7a89}
+.table thead th{background:#f7f9fc;font-weight:600;white-space:nowrap}
+.rank{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:#e8eef5;font-weight:700;font-size:.85rem}
+.rank.r1{background:#f6c23e;color:#fff}.rank.r2{background:#9aa5b1;color:#fff}.rank.r3{background:#cd7f32;color:#fff}
+@media(max-width:991px){.sidebar{transform:translateX(-100%)}.sidebar.show{transform:none}.content{margin-left:0;padding:0 14px 24px}}
+
+.login-wrap{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0f2a47,#1fa7c9);padding:16px}
+.login-card{width:100%;max-width:400px;border-radius:16px;padding:32px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.login-card .logo{width:64px;height:64px;border-radius:16px;background:var(--navy);color:var(--accent);display:grid;place-items:center;font-size:2rem;margin:0 auto 12px}
+body:not(.auth) .sidebar,body:not(.auth) .content{display:none!important}
+body.auth .login-wrap{display:none}
+body:not(.isadmin) .adm{display:none!important}
+body:not(.canedit) .aksi{display:none!important}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff!important}
+  .sidebar,.topbar,.no-print{display:none!important}
+  .content{margin:0!important;padding:0!important}
+  .page{display:none!important}
+  #laporan{display:block!important;padding:10mm 12mm}
+  #laporan .card{box-shadow:none;border:0}
+  #laporan .card-body{padding:0!important}
+  .table-responsive{overflow:visible!important}
+  #lapBody{font-size:11px}
+  #lapBody h5{font-size:15px}
+  #lapBody hr{margin:6px 0}
+  #lapBody .mb-3,#lapBody .mb-4{margin-bottom:6px!important}
+  #lapBody .col-6.col-md-3{flex:0 0 25%;max-width:25%}
+  #lapBody .fs-4{font-size:15px!important}
+  #lapBody table{width:100%;font-size:10px;margin-bottom:6px!important}
+  #lapBody th,#lapBody td{padding:3px 5px!important}
+  #lapBody td:nth-child(2),#lapBody td:nth-child(8){white-space:nowrap}
+  #lapBody tr,#lapBody .row:last-child{break-inside:avoid}
+  .badge,.table th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="login-wrap" id="loginWrap">
+  <form class="login-card" onsubmit="return doLogin(event)">
+    <div class="logo"><i class="bi bi-gear-wide-connected"></i></div>
+    <h5 class="text-center mb-0">SAW Restock</h5>
+    <p class="text-center text-muted small mb-4">Prioritas restock spare part mesin kapal</p>
+    <div class="alert alert-danger py-2 small d-none" id="lErr">Username atau password salah.</div>
+    <div class="mb-3"><label class="form-label small">Username</label>
+      <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span><input class="form-control" id="lUser" autocomplete="username" required autofocus></div></div>
+    <div class="mb-3"><label class="form-label small">Password</label>
+      <div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span><input type="password" class="form-control" id="lPass" autocomplete="current-password" required>
+      <button type="button" class="btn btn-outline-secondary" onclick="const i=$('lPass');i.type=i.type==='password'?'text':'password'"><i class="bi bi-eye"></i></button></div></div>
+    <button class="btn btn-primary w-100" type="submit">Masuk</button>
+    <div class="small text-muted mt-3 border-top pt-3">Akun contoh:<br>admin / admin123 &middot; gudang / gudang123 &middot; manajer / manajer123</div>
+  </form>
+</div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><i class="bi bi-gear-wide-connected"></i><div><b>SAW Restock</b><small>PT Tanindo Minero Perkasa</small></div></div>
+  <nav class="nav flex-column">
+    <a class="nav-link active" data-page="dash"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="nav-link" data-page="data"><i class="bi bi-box-seam"></i> Data Spare Part</a>
+    <a class="nav-link" data-page="kriteria"><i class="bi bi-sliders"></i> Kriteria &amp; Bobot</a>
+    <a class="nav-link" data-page="proses"><i class="bi bi-calculator"></i> Proses SAW</a>
+    <a class="nav-link" data-page="laporan"><i class="bi bi-file-earmark-text"></i> Laporan</a>
+  </nav>
+  <button class="btn btn-sm btn-outline-light m-3 mt-auto adm" onclick="resetData()"><i class="bi bi-arrow-counterclockwise"></i> Reset data contoh</button>
+</aside>
+
+<main class="content">
+  <header class="topbar">
+    <button class="btn btn-light d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    <h5 id="judul" class="mb-0">Dashboard</h5>
+    <span class="text-muted small ms-auto d-none d-md-inline" id="tgl"></span>
+    <div class="d-flex align-items-center gap-2 ms-auto ms-md-3"><div class="text-end lh-1"><b id="uNama" class="small"></b><br><small class="text-muted text-capitalize" id="uRole"></small></div><button class="btn btn-outline-danger btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Keluar</button></div>
+  </header>
+
+  <section id="dash" class="page">
+    <div class="row g-3 mb-3" id="stats"></div>
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center flex-wrap gap-2">Tren pergerakan barang (keluar &amp; masuk)
+        <div class="ms-auto d-flex align-items-center gap-2"><label class="small text-muted mb-0" for="periode">Periode</label>
+          <select id="periode" class="form-select form-select-sm w-auto" onchange="renderTren()">
+            <option value="tahunan">Tahunan</option><option value="bulanan" selected>Bulanan</option><option value="mingguan">Mingguan</option></select></div></div>
+      <div class="card-body"><canvas id="trenChart" height="80"></canvas>
+        <div class="small text-muted mt-2">Catatan: data riwayat masih simulasi (diturunkan dari jumlah pengeluaran tiap barang). Ganti dengan data transaksi asli saat terhubung ke database.</div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-xl-7"><div class="card h-100"><div class="card-header">Skor prioritas restock (V)</div><div class="card-body"><canvas id="chart" height="150"></canvas></div></div></div>
+      <div class="col-xl-5"><div class="card h-100"><div class="card-header">Top 5 prioritas restock</div><div class="table-responsive"><table class="table align-middle mb-0"><tbody id="top5"></tbody></table></div></div></div>
+    </div>
+    <div class="row g-3 mt-0" id="detail"></div>
+  </section>
+
+  <section id="data" class="page d-none">
+    <div class="card">
+      <div class="card-header d-flex align-items-center">Data spare part &amp; nilai kriteria
+        <button class="btn btn-primary btn-sm ms-auto aksi" onclick="bukaForm()"><i class="bi bi-plus-lg"></i> Tambah</button></div>
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0 small"><thead id="thData"></thead><tbody id="tbData"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="kriteria" class="page d-none">
+    <div class="card">
+      <div class="card-header d-flex align-items-center">Pengaturan kriteria
+        <span class="ms-auto me-3">Total bobot: <span id="totBobot" class="badge"></span></span>
+        <button class="btn btn-outline-danger btn-sm me-2 adm" onclick="resetBobot()"><i class="bi bi-arrow-counterclockwise"></i> Reset bobot</button>
+        <button class="btn btn-outline-secondary btn-sm me-2 adm" onclick="normBobot()">Normalkan ke 1</button>
+        <button class="btn btn-primary btn-sm adm" onclick="simpanKriteria()"><i class="bi bi-check2"></i> Simpan</button></div>
+      <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Kode</th><th>Kriteria</th><th>Jenis</th><th style="width:140px">Bobot</th></tr></thead><tbody id="tbKr"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="proses" class="page d-none">
+    <div class="card mb-3"><div class="card-header">1. Matriks keputusan (X)</div><div class="table-responsive"><table class="table table-sm mb-0 small text-center" id="tX"></table></div></div>
+    <div class="card mb-3"><div class="card-header">2. Matriks normalisasi (R)</div><div class="table-responsive"><table class="table table-sm mb-0 small text-center" id="tR"></table></div></div>
+    <div class="card"><div class="card-header">3. Skor preferensi (V) &amp; ranking</div><div class="table-responsive"><table class="table mb-0 align-middle" id="tV"></table></div></div>
+  </section>
+  <section id="laporan" class="page d-none">
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2 no-print">Laporan prioritas restock
+        <button class="btn btn-outline-success btn-sm ms-auto" onclick="exportCSV()"><i class="bi bi-filetype-csv"></i> Ekspor CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button></div>
+      <div class="card-body p-4" id="lapBody"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="modalForm" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title" id="mTitle">Spare part</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2" id="formBody"></div></div>
+  <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" onclick="simpanItem()">Simpan</button></div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const KR0 = [
+  ["C1","Sisa Stok","cost",.20],["C2","Masa Simpan Produk","benefit",.05],
+  ["C3","Frekuensi Permintaan","benefit",.15],["C4","Waktu Pengiriman","benefit",.10],
+  ["C5","Harga Barang","cost",.05],["C6","Stok Minimum","benefit",.10],
+  ["C7","Stok Maksimum","benefit",.05],["C8","Umur Stok","cost",.05],
+  ["C9","Jumlah Pengeluaran Barang","benefit",.15],["C10","Jumlah PO Belum Diterima","cost",.10]
+].map(k => ({kode:k[0], nama:k[1], jenis:k[2], bobot:k[3]}));
+
+// nilai: [C1..C10]
+const ITEMS0 = [
+  ["SP-001","Filter oli mesin utama",[4,24,18,7,350000,6,30,10,25,0]],
+  ["SP-002","Injector bahan bakar",[2,36,6,21,4200000,3,10,6,8,2]],
+  ["SP-003","Seal pompa air laut",[12,18,9,10,150000,8,40,14,14,0]],
+  ["SP-004","Bearing poros baling-baling",[1,60,3,30,8500000,2,6,20,3,1]],
+  ["SP-005","Turbocharger kit",[1,48,2,35,25000000,1,3,8,2,0]],
+  ["SP-006","Impeller pompa pendingin",[6,24,12,12,950000,5,20,5,16,3]],
+  ["SP-007","Gasket kepala silinder",[9,30,15,9,480000,6,25,9,20,0]],
+  ["SP-008","Fuel filter separator",[3,12,22,6,275000,8,30,4,30,5]]
+].map((x,i) => ({id:i+1, kode:x[0], nama:x[1], c:x[2]}));
+
+let S = JSON.parse(localStorage.getItem("saw_data") || "null") || {kr:KR0, items:ITEMS0};
+const save = () => localStorage.setItem("saw_data", JSON.stringify(S));
+const $ = id => document.getElementById(id);
+const rp = n => "Rp " + Number(n).toLocaleString("id-ID");
+const f4 = n => n.toFixed(4);
+let chart, modal;
+
+/* ---------- Perhitungan SAW ---------- */
+function hitung() {
+  const items = S.items, kr = S.kr;
+  const R = items.map(() => []);
+  kr.forEach((k, j) => {
+    const col = items.map(it => Number(it.c[j]) || 0);
+    const max = Math.max(...col, 0);
+    const pos = col.filter(v => v > 0);
+    const min = pos.length ? Math.min(...pos) : 1;
+    col.forEach((v, i) => {
+      R[i][j] = k.jenis === "benefit" ? (max ? v / max : 0) : (v <= 0 ? 1 : min / v);
+    });
+  });
+  const V = R.map(r => r.reduce((s, x, j) => s + x * kr[j].bobot, 0));
+  const urut = V.map((v, i) => ({i, v})).sort((a, b) => b.v - a.v);
+  const rank = []; urut.forEach((o, n) => rank[o.i] = n + 1);
+  return {R, V, rank, urut};
+}
+const prioritas = v => v >= 0.7 ? ["Tinggi","danger"] : v >= 0.5 ? ["Sedang","warning"] : ["Rendah","success"];
+const badge = v => { const p = prioritas(v); return `<span class="badge text-bg-${p[0] === "Sedang" ? "warning" : p[1]}">${p[0]}</span>`; };
+
+/* ---------- Render ---------- */
+function renderDash() {
+  const {V, urut} = hitung(), it = S.items;
+  const tinggi = V.filter(v => v >= 0.7).length;
+  const bawahMin = it.filter(x => x.c[0] < x.c[5]).length;
+  const po = it.reduce((s, x) => s + Number(x.c[9]), 0);
+  const cards = [
+    ["Total spare part", it.length, "bi-box-seam", "#1fa7c9"],
+    ["Prioritas tinggi", tinggi, "bi-exclamation-triangle", "#e74a3b"],
+    ["Di bawah stok minimum", bawahMin, "bi-graph-down-arrow", "#f6a609"],
+    ["PO belum diterima", po, "bi-truck", "#4e73df"]
+  ];
+  $("stats").innerHTML = cards.map(c => `<div class="col-sm-6 col-xl-3"><div class="card stat"><div class="ico" style="background:${c[3]}"><i class="bi ${c[2]}"></i></div><div><h3>${c[1]}</h3><small>${c[0]}</small></div></div></div>`).join("");
+  $("top5").innerHTML = urut.slice(0, 5).map((o, n) => `<tr><td><span class="rank r${n+1}">${n+1}</span></td><td><b>${it[o.i].nama}</b><br><small class="text-muted">${it[o.i].kode}</small></td><td class="text-end"><span class="fs-5 fw-semibold">${it[o.i].c[0]}</span> <small class="text-muted">sisa stok</small><br>${badge(o.v)}</td></tr>`).join("");
+  const box = (t, warna, ico, head, rows) => `<div class="col-xl-4"><div class="card h-100"><div class="card-header d-flex align-items-center"><i class="bi ${ico} me-2" style="color:${warna}"></i>${t}<span class="badge rounded-pill ms-auto" style="background:${warna}">${rows.length}</span></div>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">${rows.length ? `<thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody>` : `<tbody><tr><td class="text-center text-muted py-4">Tidak ada data</td></tr></tbody>`}</table></div></div></div>`;
+  const nm = x => `<td><b>${x.nama}</b><br><small class="text-muted">${x.kode}</small></td>`;
+  const rTinggi = it.map((x, i) => ({x, v: V[i]})).filter(o => o.v >= 0.7).sort((a, b) => b.v - a.v)
+    .map(o => `<tr>${nm(o.x)}<td class="text-end">${f4(o.v)}</td></tr>`);
+  const rMin = it.filter(x => x.c[0] < x.c[5]).sort((a, b) => (a.c[0] - a.c[5]) - (b.c[0] - b.c[5]))
+    .map(x => `<tr>${nm(x)}<td class="text-end"><b class="text-danger">${x.c[0]}</b> / ${x.c[5]}</td></tr>`);
+  const rPO = it.filter(x => x.c[9] > 0).sort((a, b) => b.c[9] - a.c[9])
+    .map(x => `<tr>${nm(x)}<td class="text-end"><b>${x.c[9]}</b> pcs</td></tr>`);
+  $("detail").innerHTML =
+    box("Prioritas tinggi", "#e74a3b", "bi-exclamation-triangle", "<th>Spare part</th><th class='text-end'>Skor V</th>", rTinggi) +
+    box("Di bawah stok minimum", "#f6a609", "bi-graph-down-arrow", "<th>Spare part</th><th class='text-end'>Sisa / Min</th>", rMin) +
+    box("PO belum diterima", "#4e73df", "bi-truck", "<th>Spare part</th><th class='text-end'>Jumlah PO</th>", rPO);
+  const top = urut.slice(0, 8);
+  if (chart) chart.destroy();
+  chart = new Chart($("chart"), {
+    type: "bar",
+    data: {labels: top.map(o => it[o.i].nama), datasets: [{label: "Skor V", data: top.map(o => +o.v.toFixed(4)),
+      backgroundColor: top.map(o => ({danger:"#e74a3b", warning:"#f6a609", success:"#1cc88a"})[prioritas(o.v)[1]]), borderRadius: 6}]},
+    options: {indexAxis: "y", plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 1}}}
+  });
+}
+
+function renderData() {
+  $("thData").innerHTML = `<tr><th>#</th><th>Kode</th><th>Nama</th>${S.kr.map(k => `<th title="${k.nama}">${k.kode}</th>`).join("")}<th class="aksi">Aksi</th></tr>`;
+  $("tbData").innerHTML = S.items.map((x, i) => `<tr><td>${i+1}</td><td>${x.kode}</td><td class="fw-semibold">${x.nama}</td>${x.c.map((v, j) => `<td>${j === 4 ? rp(v) : v}</td>`).join("")}
+    <td class="text-nowrap aksi"><button class="btn btn-sm btn-outline-primary" onclick="bukaForm(${i})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="hapusItem(${i})"><i class="bi bi-trash"></i></button></td></tr>`).join("");
+}
+
+function renderKriteria() {
+  $("tbKr").innerHTML = S.kr.map((k, j) => `<tr><td><b>${k.kode}</b></td><td>${k.nama}</td>
+    <td><select class="form-select form-select-sm" id="jn${j}"><option value="benefit" ${k.jenis==="benefit"?"selected":""}>Benefit</option><option value="cost" ${k.jenis==="cost"?"selected":""}>Cost</option></select></td>
+    <td><input type="number" step="0.01" min="0" max="1" class="form-control form-control-sm" id="bb${j}" value="${k.bobot}" oninput="updTot()"></td></tr>`).join("");
+  updTot();
+  if (!isAdmin()) document.querySelectorAll("#tbKr select,#tbKr input").forEach(e => e.disabled = true);
+}
+const totBobot = () => S.kr.reduce((s, k, j) => s + (parseFloat($("bb" + j).value) || 0), 0);
+function updTot() { const t = totBobot(), ok = Math.abs(t - 1) < 0.0001; $("totBobot").textContent = t.toFixed(2); $("totBobot").className = "badge text-bg-" + (ok ? "success" : "danger"); }
+function normBobot() { const t = totBobot(); if (!t) return; S.kr.forEach((k, j) => $("bb" + j).value = ((parseFloat($("bb" + j).value) || 0) / t).toFixed(4)); updTot(); }
+function resetBobot() {
+  if (!isAdmin()) return;
+  if (!confirm("Kembalikan semua jenis dan bobot kriteria ke nilai awal (total bobot = 1)?")) return;
+  S.kr = KR0.map(k => ({...k}));
+  save(); renderAll();
+  alert("Jenis dan bobot kriteria sudah dikembalikan ke nilai awal.");
+}
+function simpanKriteria() {
+  if (!isAdmin()) return;
+  if (Math.abs(totBobot() - 1) > 0.0001) return alert("Total bobot harus sama dengan 1. Klik 'Normalkan ke 1' atau perbaiki bobot.");
+  S.kr.forEach((k, j) => { k.bobot = parseFloat($("bb" + j).value) || 0; k.jenis = $("jn" + j).value; });
+  save(); alert("Kriteria berhasil disimpan.");
+}
+
+function renderProses() {
+  const {R, V, rank, urut} = hitung(), it = S.items, kr = S.kr;
+  const head = `<thead><tr><th>Alternatif</th>${kr.map(k => `<th>${k.kode}<br><small class="fw-normal">${k.jenis}</small></th>`).join("")}</tr></thead>`;
+  $("tX").innerHTML = head + `<tbody>${it.map(x => `<tr><td class="text-start">${x.nama}</td>${x.c.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}
+    <tr class="table-light"><td class="text-start fw-semibold">Bobot (W)</td>${kr.map(k => `<td>${k.bobot}</td>`).join("")}</tr></tbody>`;
+  $("tR").innerHTML = head + `<tbody>${it.map((x, i) => `<tr><td class="text-start">${x.nama}</td>${R[i].map(v => `<td>${f4(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("tV").innerHTML = `<thead><tr><th>Ranking</th><th>Kode</th><th>Spare part</th><th>Skor V</th><th>Prioritas</th></tr></thead><tbody>` +
+    urut.map((o, n) => `<tr><td><span class="rank r${n+1}">${n+1}</span></td><td>${it[o.i].kode}</td><td class="fw-semibold">${it[o.i].nama}</td><td>${f4(o.v)}</td><td>${badge(o.v)}</td></tr>`).join("") + `</tbody>`;
+}
+
+/* ---------- CRUD ---------- */
+function bukaForm(i = -1) {
+  const x = i >= 0 ? S.items[i] : {kode: "", nama: "", c: S.kr.map(() => 0)};
+  $("mTitle").textContent = i >= 0 ? "Ubah spare part" : "Tambah spare part";
+  $("formBody").innerHTML = `<input type="hidden" id="fIdx" value="${i}">
+    <div class="col-md-4"><label class="form-label small">Kode</label><input class="form-control" id="fKode" value="${x.kode}"></div>
+    <div class="col-md-8"><label class="form-label small">Nama spare part</label><input class="form-control" id="fNama" value="${x.nama}"></div>` +
+    S.kr.map((k, j) => `<div class="col-md-4 col-6"><label class="form-label small">${k.kode} - ${k.nama}</label><input type="number" min="0" class="form-control" id="fc${j}" value="${x.c[j]}"></div>`).join("");
+  (modal = modal || new bootstrap.Modal($("modalForm"))).show();
+}
+function simpanItem() {
+  if (!canEdit()) return;
+  const kode = $("fKode").value.trim(), nama = $("fNama").value.trim();
+  if (!kode || !nama) return alert("Kode dan nama wajib diisi.");
+  const c = S.kr.map((k, j) => Math.max(0, parseFloat($("fc" + j).value) || 0)), i = +$("fIdx").value;
+  if (i >= 0) Object.assign(S.items[i], {kode, nama, c});
+  else S.items.push({id: Date.now(), kode, nama, c});
+  save(); modal.hide(); renderAll();
+}
+function hapusItem(i) { if (canEdit() && confirm("Hapus " + S.items[i].nama + "?")) { S.items.splice(i, 1); save(); renderAll(); } }
+function resetData() { if (isAdmin() && confirm("Kembalikan ke data contoh? Perubahan Anda akan hilang.")) { localStorage.removeItem("saw_data"); location.reload(); } }
+
+/* ---------- Grafik tren (garis) ---------- */
+let trenChart;
+function rnd(a) { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const hs = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
+function senin() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
+function riwayat() {
+  const mon = senin(), out = [];
+  for (let w = 159; w >= 0; w--) {
+    const d = new Date(mon); d.setDate(d.getDate() - 7 * w);
+    S.items.forEach(x => {
+      const base = (Number(x.c[8]) || 0) / 4.3, s = hs(x.kode) + w * 7919;
+      out.push({d, w, keluar: Math.round(base * (0.5 + rnd(s))), masuk: rnd(s + 1) < 0.35 ? Math.round(base * (1 + rnd(s + 2))) : 0});
+    });
+  }
+  return out;
+}
+function renderTren() {
+  const mode = $("periode").value, data = riwayat(), now = new Date(), mon = senin(), bk = [];
+  let keyOf;
+  if (mode === "mingguan") {
+    keyOf = r => r.w;
+    for (let i = 11; i >= 0; i--) { const d = new Date(mon); d.setDate(d.getDate() - 7 * i); bk.push([i, d.toLocaleDateString("id-ID", {day: "numeric", month: "short"})]); }
+  } else if (mode === "bulanan") {
+    keyOf = r => r.d.getFullYear() * 12 + r.d.getMonth();
+    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); bk.push([d.getFullYear() * 12 + d.getMonth(), d.toLocaleDateString("id-ID", {month: "short", year: "2-digit"})]); }
+  } else {
+    keyOf = r => r.d.getFullYear();
+    for (let i = 2; i >= 0; i--) { const y = now.getFullYear() - i; bk.push([y, String(y)]); }
+  }
+  const sum = f => bk.map(b => data.filter(r => keyOf(r) === b[0]).reduce((s, r) => s + r[f], 0));
+  if (trenChart) trenChart.destroy();
+  trenChart = new Chart($("trenChart"), {
+    type: "line",
+    data: {labels: bk.map(b => b[1]), datasets: [
+      {label: "Barang keluar", data: sum("keluar"), borderColor: "#e74a3b", backgroundColor: "rgba(231,74,59,.12)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#e74a3b"},
+      {label: "Barang masuk", data: sum("masuk"), borderColor: "#1cc88a", backgroundColor: "rgba(28,200,138,.12)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#1cc88a"}]},
+    options: {interaction: {mode: "index", intersect: false}, plugins: {legend: {position: "bottom"}},
+      scales: {y: {beginAtZero: true, title: {display: true, text: "Jumlah (pcs)"}}}}
+  });
+}
+
+/* ---------- Laporan ---------- */
+function dataLaporan() {
+  const {urut} = hitung();
+  return urut.map((o, n) => {
+    const x = S.items[o.i], c = x.c;
+    return {rank: n + 1, kode: x.kode, nama: x.nama, sisa: c[0], min: c[5], max: c[6], po: c[9], v: o.v,
+      pri: prioritas(o.v)[0], status: c[0] < c[5] ? "Di bawah minimum" : "Aman", saran: Math.max(0, c[6] - c[0] - c[9])};
+  });
+}
+function renderLaporan() {
+  const d = dataLaporan(), u = getUser() || {};
+  const n = l => d.filter(x => x.pri === l).length;
+  const tgl = new Date().toLocaleDateString("id-ID", {day: "numeric", month: "long", year: "numeric"});
+  const kot = (t, v) => `<div class="col-6 col-md-3"><div class="border rounded p-2"><div class="fs-4 fw-bold">${v}</div><small class="text-muted">${t}</small></div></div>`;
+  $("lapBody").innerHTML = `
+    <div class="text-center mb-3"><h5 class="mb-1 fw-bold">LAPORAN PRIORITAS RESTOCK SPARE PART MESIN KAPAL</h5>
+      <div>PT Tanindo Minero Perkasa</div><small class="text-muted">Metode Simple Additive Weighting (SAW)</small></div>
+    <hr>
+    <div class="row small mb-3"><div class="col-6">Tanggal cetak: <b>${tgl}</b></div><div class="col-6 text-end">Dicetak oleh: <b>${u.nama || "-"}</b></div></div>
+    <div class="row g-2 mb-3 text-center">${kot("Total spare part", d.length)}${kot("Prioritas tinggi", n("Tinggi"))}${kot("Prioritas sedang", n("Sedang"))}${kot("Di bawah stok minimum", d.filter(x => x.status !== "Aman").length)}</div>
+    <div class="table-responsive"><table class="table table-bordered table-sm align-middle small mb-3">
+      <thead class="table-light text-center"><tr><th>Rank</th><th>Kode</th><th class="text-start">Nama spare part</th><th>Sisa stok</th><th>Stok min</th><th>PO belum diterima</th><th>Skor V</th><th>Prioritas</th><th>Status stok</th><th>Saran pesan (pcs)</th></tr></thead>
+      <tbody>${d.map(x => `<tr class="text-center"><td>${x.rank}</td><td>${x.kode}</td><td class="text-start fw-semibold">${x.nama}</td><td>${x.sisa}</td><td>${x.min}</td><td>${x.po}</td><td>${f4(x.v)}</td><td>${badge(x.v)}</td>
+        <td class="${x.status === "Aman" ? "" : "text-danger fw-semibold"}">${x.status}</td><td class="fw-bold">${x.saran}</td></tr>`).join("")}</tbody></table></div>
+    <div class="small text-muted mb-4"><b>Keterangan:</b> Prioritas Tinggi bila V &ge; 0,7; Sedang bila V &ge; 0,5; Rendah bila V &lt; 0,5.
+      Saran pesan = Stok Maksimum &minus; Sisa Stok &minus; PO Belum Diterima (minimal 0).<br>
+      <b>Bobot kriteria:</b> ${S.kr.map(k => `${k.kode} ${k.nama} (${k.jenis}) ${k.bobot}`).join("; ")}.</div>
+    <div class="row text-center mt-4 pt-2"><div class="col-6">Disiapkan oleh,<br><br><br><br><b>${u.nama || "........................"}</b></div><div class="col-6">Mengetahui,<br><br><br><br><b>........................</b></div></div>`;
+}
+function exportCSV() {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [["Rank","Kode","Nama","Sisa Stok","Stok Min","Stok Maks","PO Belum Diterima","Skor V","Prioritas","Status Stok","Saran Pesan"]]
+    .concat(dataLaporan().map(x => [x.rank, x.kode, x.nama, x.sisa, x.min, x.max, x.po, x.v.toFixed(4), x.pri, x.status, x.saran]));
+  const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "laporan_prioritas_restock.csv"; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Navigasi ---------- */
+const JUDUL = {dash: "Dashboard", data: "Data Spare Part", kriteria: "Kriteria & Bobot", proses: "Proses SAW", laporan: "Laporan"};
+function renderAll() { renderDash(); renderTren(); renderData(); renderKriteria(); renderProses(); renderLaporan(); }
+document.querySelectorAll(".sidebar .nav-link").forEach(a => a.addEventListener("click", () => {
+  document.querySelectorAll(".sidebar .nav-link").forEach(x => x.classList.toggle("active", x === a));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("d-none", p.id !== a.dataset.page));
+  $("judul").textContent = JUDUL[a.dataset.page];
+  $("sidebar").classList.remove("show");
+  if (a.dataset.page === "kriteria") renderKriteria();
+  else renderAll();
+}));
+$("tgl").textContent = new Date().toLocaleDateString("id-ID", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+/* ---------- Login & hak akses ---------- */
+const USERS = [
+  {u: "admin",   p: "admin123",   nama: "Administrator", role: "admin"},
+  {u: "gudang",  p: "gudang123",  nama: "Staf Gudang",   role: "gudang"},
+  {u: "manajer", p: "manajer123", nama: "Manajer",       role: "manajer"}
+];
+const getUser = () => JSON.parse(sessionStorage.getItem("saw_user") || "null");
+const isAdmin = () => (getUser() || {}).role === "admin";
+const canEdit = () => ["admin", "gudang"].includes((getUser() || {}).role);
+function applyAuth() {
+  const u = getUser();
+  document.body.classList.toggle("auth", !!u);
+  document.body.classList.toggle("isadmin", isAdmin());
+  document.body.classList.toggle("canedit", canEdit());
+  if (u) { $("uNama").textContent = u.nama; $("uRole").textContent = u.role; }
+}
+function doLogin(e) {
+  e.preventDefault();
+  const f = USERS.find(x => x.u === $("lUser").value.trim() && x.p === $("lPass").value);
+  if (!f) { $("lErr").classList.remove("d-none"); return false; }
+  sessionStorage.setItem("saw_user", JSON.stringify({u: f.u, nama: f.nama, role: f.role}));
+  $("lErr").classList.add("d-none"); $("lPass").value = "";
+  applyAuth(); renderAll();
+  return false;
+}
+function logout() { sessionStorage.removeItem("saw_user"); applyAuth(); }
+applyAuth();
+if (getUser()) renderAll();
+</script>
+</body>
+</html>
