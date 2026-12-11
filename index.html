@@ -6,36 +6,206 @@
 <title>Dashboard SAW - Prioritas Restock Spare Part</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0f2a47;--navy2:#16385e;--accent:#1fa7c9;--bg:#f2f5f9}
-body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif}
-.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:linear-gradient(180deg,var(--navy),var(--navy2));display:flex;flex-direction:column;z-index:1040;transition:transform .25s}
-.brand{display:flex;gap:12px;align-items:center;color:#fff;padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
-.brand i{font-size:1.8rem;color:var(--accent)}
-.brand small{display:block;font-size:.7rem;opacity:.65}
-.sidebar .nav-link{color:rgba(255,255,255,.75);padding:12px 20px;cursor:pointer;display:flex;gap:10px;align-items:center;border-left:3px solid transparent}
-.sidebar .nav-link:hover{background:rgba(255,255,255,.06);color:#fff}
-.sidebar .nav-link.active{background:rgba(31,167,201,.18);color:#fff;border-left-color:var(--accent)}
-.content{margin-left:250px;padding:0 24px 32px}
-.topbar{display:flex;align-items:center;gap:12px;padding:18px 0}
-.card{border:0;border-radius:14px;box-shadow:0 2px 10px rgba(15,42,71,.07)}
-.card-header{background:transparent;font-weight:600;padding:16px 20px;border-bottom:1px solid #eef1f5}
-.stat{display:flex;align-items:center;gap:16px;padding:18px 20px}
-.stat .ico{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:1.5rem;color:#fff}
-.stat h3{margin:0;font-weight:700}
-.stat small{color:#6c7a89}
-.table thead th{background:#f7f9fc;font-weight:600;white-space:nowrap}
-.rank{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:#e8eef5;font-weight:700;font-size:.85rem}
-.rank.r1{background:#f6c23e;color:#fff}.rank.r2{background:#9aa5b1;color:#fff}.rank.r3{background:#cd7f32;color:#fff}
-@media(max-width:991px){.sidebar{transform:translateX(-100%)}.sidebar.show{transform:none}.content{margin-left:0;padding:0 14px 24px}}
-
-.login-wrap{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0f2a47,#1fa7c9);padding:16px}
-.login-card{width:100%;max-width:400px;border-radius:16px;padding:32px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.3)}
-.login-card .logo{width:64px;height:64px;border-radius:16px;background:var(--navy);color:var(--accent);display:grid;place-items:center;font-size:2rem;margin:0 auto 12px}
+:root{--navy:#0F2A47;--navy2:#173F66;--teal:#16A6C7;--bg:#F3F6FA;--r:16px;--sh:0 2px 4px rgba(15,42,71,.04),0 8px 24px rgba(15,42,71,.07);--bs-primary:#16A6C7;--bs-primary-rgb:22,166,199;--bs-body-font-family:Inter,"Segoe UI",system-ui,sans-serif}
+html{overflow-x:hidden}
+body{background:var(--bg);font-family:var(--bs-body-font-family);color:#1e293b;font-size:.9rem;-webkit-font-smoothing:antialiased}
+.btn{border-radius:10px;font-weight:500;transition:.2s}
+.btn-primary{--bs-btn-bg:#16A6C7;--bs-btn-border-color:#16A6C7;--bs-btn-hover-bg:#0f8aa8;--bs-btn-hover-border-color:#0f8aa8;--bs-btn-active-bg:#0d7a95;--bs-btn-active-border-color:#0d7a95}
+.btn:hover{transform:translateY(-1px)}
+.form-control,.form-select{border-radius:10px;border-color:#dbe3ee}
+.form-control:focus,.form-select:focus{border-color:var(--teal);box-shadow:0 0 0 .2rem rgba(22,166,199,.18)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:linear-gradient(180deg,var(--navy),var(--navy2));display:flex;flex-direction:column;z-index:1040;transition:transform .25s;overflow-y:auto}
+.brand{display:flex;gap:12px;align-items:center;color:#fff;padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand i{font-size:1.5rem;color:#fff;background:linear-gradient(135deg,var(--teal),#0d7a95);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.brand small{display:block;font-size:.7rem;opacity:.6}
+.sidebar .nav{padding:14px 12px;gap:4px}
+.sidebar .nav-link{color:rgba(255,255,255,.72);padding:11px 14px;cursor:pointer;display:flex;gap:12px;align-items:center;border-radius:12px;position:relative;transition:.2s;line-height:1.25}
+.sidebar .nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .nav-link.active{background:rgba(22,166,199,.2);color:#fff;font-weight:600}
+.sidebar .nav-link.active::before{content:"";position:absolute;left:-12px;top:20%;bottom:20%;width:4px;border-radius:0 4px 4px 0;background:var(--teal)}
+.sidebar .nav-link i{font-size:1.1rem}
+.content{margin-left:260px;padding:0 32px 40px;min-width:0;overflow-x:clip}
+.topbar{display:flex;align-items:center;gap:12px;padding:16px 0;position:sticky;top:0;z-index:1020;background:rgba(243,246,250,.88);backdrop-filter:blur(8px)}
+.topbar h5{font-weight:700;color:var(--navy)}
+.page:not(.d-none){animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);transition:.25s}
+.card-header{background:transparent;font-weight:600;color:var(--navy);padding:16px 20px;border-bottom:1px solid #eef2f7}
+.stat{display:flex;flex-direction:row;align-items:center;gap:16px;padding:18px 20px}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,42,71,.12)}
+.stat .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;color:#fff;flex-shrink:0;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.stat h3{margin:0;font-weight:700;color:var(--navy)}
+.stat small{color:#64748b}
+.alert-card{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,#FEF2F2,#FFF7ED);border:1px solid #FECACA;border-left:5px solid #EF4444;border-radius:var(--r);padding:14px 18px;margin-bottom:16px;color:#7f1d1d}
+.alert-card>i{font-size:1.6rem;color:#EF4444}
+.table thead th{background:#F7F9FC;font-weight:600;color:#64748b;white-space:nowrap;border-bottom:1px solid #E6ECF4;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.table>:not(caption)>*>*{padding:.7rem .85rem}
+.table-hover>tbody>tr:hover>*{background:#F0F9FC}
+.badge{font-weight:600;border-radius:999px;padding:.4em .75em}
+.badge.text-bg-danger{background:#FDE8E8!important;color:#B91C1C!important}
+.badge.text-bg-warning{background:#FEF3C7!important;color:#B45309!important}
+.badge.text-bg-success{background:#D1FAE5!important;color:#047857!important}
+.badge.text-bg-info{background:#CFF3FA!important;color:#0E7490!important}
+.badge.text-bg-secondary{background:#E5E9F0!important;color:#475569!important}
+.badge.text-bg-danger::before,.badge.text-bg-warning::before,.badge.text-bg-success::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:middle}
+.progress{border-radius:99px;background:#E8EEF5}
+.rank{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:#E8EEF5;color:#475569;font-weight:700;font-size:.85rem}
+.rank.r1{background:linear-gradient(135deg,#FCD34D,#F59E0B);color:#fff;box-shadow:0 0 0 3px #FEF3C7}
+.rank.r2{background:linear-gradient(135deg,#CBD5E1,#94A3B8);color:#fff;box-shadow:0 0 0 3px #E2E8F0}
+.rank.r3{background:linear-gradient(135deg,#E0A370,#B8691E);color:#fff;box-shadow:0 0 0 3px #F5E1CF}
+.empty{text-align:center;color:#94a3b8;padding:36px 12px}.empty i{font-size:2.2rem;display:block;margin-bottom:6px}
+.modal-content{border:0;border-radius:var(--r);box-shadow:0 20px 60px rgba(15,42,71,.25)}
+.modal-header,.modal-footer{border:0}
+.toast-snack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:2000;animation:pop .25s;display:flex;gap:8px;align-items:center;max-width:90vw}
+.login-wrap{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 20% 20%,rgba(22,166,199,.45),transparent 40%),linear-gradient(135deg,#0F2A47,#173F66);padding:16px}
+.login-card{width:100%;max-width:410px;border-radius:20px;padding:34px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-card .logo{width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,var(--teal),#0d7a95);color:#fff;display:grid;place-items:center;font-size:2rem;margin:0 auto 12px}
 body:not(.auth) .sidebar,body:not(.auth) .content{display:none!important}
 body.auth .login-wrap{display:none}
 body:not(.isadmin) .adm{display:none!important}
 body:not(.canedit) .aksi{display:none!important}
+.card-header.d-flex{flex-wrap:wrap;gap:.5rem}
+@media(max-width:991px){.sidebar{transform:translateX(-100%)}.sidebar.show{transform:none;box-shadow:0 0 0 100vmax rgba(15,42,71,.5)}.content{margin-left:0;padding:0 16px 28px}}
+@media(max-width:575.98px){
+  .content{padding:0 12px 20px}
+  .topbar{padding:10px 0;gap:8px}.topbar h5{font-size:1.05rem}
+  .btn{min-height:40px}.btn-sm{min-height:36px}
+  .stat{padding:12px;gap:10px}.stat .ico{width:40px;height:40px;font-size:1.15rem;border-radius:10px}
+  .stat h3{font-size:1.4rem}.stat small{font-size:.72rem;line-height:1.2;display:block}
+  .card-header{padding:12px 14px;font-size:.95rem}.card-body{padding:14px}
+  .table{font-size:.8rem}.login-card{padding:26px 20px}
+  .card-header .form-control,.card-header .form-select,.card-header .input-group{width:100%!important}
+}
+/* ---- penyempurnaan premium ---- */
+@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+*{scrollbar-width:thin;scrollbar-color:#c5d0de transparent}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn-primary{background-image:linear-gradient(135deg,#1DB6D8,#0F93B3);box-shadow:0 4px 12px rgba(22,166,199,.28)}
+.btn-outline-secondary,.btn-outline-primary,.btn-outline-danger,.btn-outline-success{background:#fff}
+.btn-sm{padding:.4rem .8rem;font-size:.82rem}
+.sidebar .nav::before{content:"MENU UTAMA";font-size:.64rem;letter-spacing:.14em;color:rgba(255,255,255,.38);padding:4px 14px 8px;font-weight:600}
+.sidebar>.btn{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.8);font-size:.82rem}
+.sidebar>.btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.topbar h5{font-size:1.3rem;letter-spacing:-.01em}
+#uNama{color:var(--navy)}
+#uRole{background:#E0F4F9;color:#0E7490!important;padding:2px 9px;border-radius:99px;font-size:.68rem!important;font-weight:600}
+.card-header{font-size:.95rem;letter-spacing:-.005em}
+.table>:not(caption)>*>*{border-bottom-color:#EEF2F7}
+.table-responsive{border-radius:0 0 var(--r) var(--r)}
+#stats>div:nth-child(1) .ico{background:linear-gradient(135deg,#1DB6D8,#0d7a95)!important}
+#stats>div:nth-child(2) .ico{background:linear-gradient(135deg,#F87171,#DC2626)!important}
+#stats>div:nth-child(3) .ico{background:linear-gradient(135deg,#FBBF24,#D97706)!important}
+#stats>div:nth-child(4) .ico{background:linear-gradient(135deg,#818CF8,#4F46E5)!important}
+.stat h3{font-size:1.75rem;letter-spacing:-.02em}
+.stat small{font-size:.78rem;font-weight:500}
+.alert-card{box-shadow:var(--sh)}
+.row.g-3{--bs-gutter-x:1.25rem;--bs-gutter-y:1.25rem}
+.card-body canvas{max-width:100%}
+.form-label{font-weight:500;color:#475569}
+.modal-title{font-weight:700;color:var(--navy)}
+#lapBody thead th{text-transform:none;letter-spacing:0;font-size:inherit}
+@media(max-width:991px){.topbar{margin:0 -16px;padding:12px 16px}}
+@media(max-width:767.98px){
+  .table-responsive>table:has(#thData),#tHasil,#tX,#tR,#tV,#hitungBody table,#lapBody table{min-width:640px}
+  .row.g-3{--bs-gutter-x:.85rem;--bs-gutter-y:.85rem}
+  .stat h3{font-size:1.45rem}
+}
+@media(max-width:575.98px){.topbar{margin:0 -12px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- Premium Modern Dashboard v4 ---- */
+:root{--navy:#061B3A;--navy2:#0B2F68;--teal:#1463FF;--bg:#F3F6FF;--sh:0 1px 3px rgba(6,27,58,.05),0 12px 32px rgba(11,47,104,.08);--bs-primary:#1463FF;--bs-primary-rgb:20,99,255}
+body{background:radial-gradient(circle at 92% -8%,rgba(20,99,255,.13),transparent 42%),radial-gradient(circle at 0 100%,rgba(118,100,245,.10),transparent 40%),var(--bg);background-attachment:fixed}
+.card{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.8)}
+.btn-primary{--bs-btn-bg:#1463FF;--bs-btn-border-color:#1463FF;--bs-btn-hover-bg:#0F4FD6;--bs-btn-hover-border-color:#0F4FD6;background-image:linear-gradient(135deg,#3B82FF,#1463FF);box-shadow:0 6px 16px rgba(20,99,255,.32)}
+.form-control:focus,.form-select:focus{border-color:#1463FF;box-shadow:0 0 0 .2rem rgba(20,99,255,.16)}
+:focus-visible{outline-color:#1463FF}
+.sidebar{background:linear-gradient(180deg,#061B3A,#0B2F68);width:268px}
+.content{margin-left:268px}
+.brand i,.brand svg{width:44px;height:44px;padding:10px;border-radius:13px;background:linear-gradient(135deg,#3B82FF,#1463FF);color:#fff;box-shadow:0 0 22px rgba(20,99,255,.6)}
+.sidebar svg{width:20px;height:20px;flex-shrink:0}
+.sidebar .nav-link{transition:.25s}
+.sidebar .nav-link:hover{transform:translateX(3px);background:rgba(255,255,255,.07)}
+.sidebar .nav-link.active{background:linear-gradient(135deg,#2D74FF,#1463FF);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 22px rgba(20,99,255,.55)}
+.sidebar .nav-link.active::before{display:none}
+.topbar{gap:10px}
+.subjudul{font-size:.8rem;color:#64748b;margin-top:2px}
+.clock{align-items:center;background:#fff;border-radius:12px;padding:8px 14px;font-size:.8rem;color:#475569;box-shadow:var(--sh);white-space:nowrap}
+.topbar .btn-light{background:#fff;border:0;box-shadow:var(--sh);width:42px;height:42px;align-items:center;justify-content:center;padding:0}
+.profile{display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:14px;padding:5px 12px 5px 6px;box-shadow:var(--sh)}
+.avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#7664F5,#1463FF);color:#fff;display:grid;place-items:center;font-weight:700}
+.dropdown-menu{border:0;border-radius:14px;box-shadow:0 16px 40px rgba(6,27,58,.18);padding:8px;animation:fade .18s}
+.dropdown-item{border-radius:9px}
+.banner{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,#0B2F68,#1463FF 70%,#7664F5);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:18px;box-shadow:0 14px 34px rgba(20,99,255,.3);position:relative;overflow:hidden}
+.banner::after{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,170,36,.28)}
+.b-ico{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#FFAA24,#F04452);display:grid;place-items:center;box-shadow:0 6px 16px rgba(240,68,82,.5);flex-shrink:0;z-index:1}
+.b-ico svg{width:24px;height:24px}.banner>*{position:relative;z-index:1}.banner .small{opacity:.85}
+.stat{gap:12px}
+#stats>div:nth-child(1) .card{background:linear-gradient(135deg,#fff,#EAF1FF)}
+#stats>div:nth-child(2) .card{background:linear-gradient(135deg,#fff,#FFEDEF)}
+#stats>div:nth-child(3) .card{background:linear-gradient(135deg,#fff,#FFF5E0)}
+#stats>div:nth-child(4) .card{background:linear-gradient(135deg,#fff,#F0EDFF)}
+#stats>div:nth-child(1) .ico{background:linear-gradient(135deg,#3B82FF,#1463FF)!important}
+#stats>div:nth-child(2) .ico{background:linear-gradient(135deg,#FF7A85,#F04452)!important}
+#stats>div:nth-child(3) .ico{background:linear-gradient(135deg,#FFC24D,#FFAA24)!important}
+#stats>div:nth-child(4) .ico{background:linear-gradient(135deg,#9A8CFF,#7664F5)!important}
+.pct{display:block;font-style:normal;font-size:.68rem;color:#64748b;margin-top:2px}
+.spark{width:70px;height:28px;flex-shrink:0;opacity:.9}
+.insight .ins-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.ins-list li{display:flex;gap:12px;align-items:center;background:#F3F6FF;border-radius:12px;padding:10px 12px}
+.ins-list svg{width:20px;height:20px;color:#1463FF;flex-shrink:0}.ins-list small{display:block;color:#64748b;font-size:.72rem}
+.reko{background:linear-gradient(135deg,#EAF1FF,#F0EDFF);border-radius:12px;padding:12px;font-size:.84rem;margin-bottom:14px}.reko small{display:block;color:#1463FF;font-weight:600;margin-bottom:2px}
+.konf-ico{width:52px;height:52px;border-radius:16px;background:#FFF1E0;color:#FFAA24;display:grid;place-items:center;font-size:1.5rem}
+.is-loading .card>*{visibility:hidden}.is-loading .card{position:relative;overflow:hidden;background:#E6ECF7!important}
+.is-loading .card::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shim 1s infinite}
+@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.login-wrap{background:radial-gradient(circle at 20% 20%,rgba(20,99,255,.55),transparent 42%),radial-gradient(circle at 85% 90%,rgba(118,100,245,.4),transparent 40%),linear-gradient(135deg,#061B3A,#0B2F68)}
+@media(min-width:992px){
+  body.collapsed .sidebar{width:80px}body.collapsed .content{margin-left:80px}
+  body.collapsed .sidebar .nav-link,body.collapsed .sidebar>.btn{font-size:0;justify-content:center}
+  body.collapsed .brand div,body.collapsed .sidebar .nav::before{display:none}body.collapsed .brand{justify-content:center}
+}
+@media(max-width:991px){.content{margin-left:0}}
+@media(max-width:575.98px){.spark{display:none}}
+/* ---- perbaikan kartu statistik ---- */
+#stats>div>.card{height:100%}
+.stat{position:relative;padding:20px 18px;gap:14px;align-items:center}
+.stat>.flex-grow-1{min-width:0}
+.stat small{display:block;white-space:normal;line-height:1.3;font-size:.8rem;margin-top:2px}
+.stat h3{line-height:1.1}
+.spark{position:absolute;top:16px;right:16px;width:60px;height:24px;opacity:.85}
+.pct{display:inline-block;font-style:normal;font-weight:600;font-size:.68rem;border-radius:99px;padding:2px 9px;margin-top:8px}
+#stats>div:nth-child(2) .pct{background:#FFE1E4;color:#C42B3A}
+#stats>div:nth-child(3) .pct{background:#FFEBC7;color:#B26A00}
+@media(max-width:575.98px){.stat{padding:14px 12px;gap:10px}.pct{margin-top:6px}}
+/* ---- mobile minimalis ---- */
+.chart-box{position:relative;height:320px}.chart-box.tall{height:360px}
+@media(max-width:575.98px){
+  body{font-size:.86rem}
+  .topbar{background:rgba(243,246,255,.96);padding:8px 12px}
+  .topbar h5{font-size:1.1rem}
+  .profile{padding:4px;background:transparent;box-shadow:none}.profile.dropdown-toggle::after{display:none}
+  .avatar{width:38px;height:38px}
+  .card{backdrop-filter:none;box-shadow:0 1px 2px rgba(6,27,58,.06),0 4px 12px rgba(6,27,58,.04)}
+  .row.g-3{--bs-gutter-x:.65rem;--bs-gutter-y:.65rem}
+  .banner{padding:12px;gap:10px;margin-bottom:12px;border-radius:14px}.banner .small,.banner::after{display:none}
+  .banner b{font-size:.88rem}.b-ico{width:36px;height:36px;border-radius:11px}.b-ico svg{width:18px;height:18px}
+  #stats>div .card{background:#fff!important}
+  .stat{padding:12px;gap:10px}.stat .ico{width:38px;height:38px;font-size:1.05rem;border-radius:11px}
+  .stat h3{font-size:1.35rem}.stat small{font-size:.72rem}.pct{display:none}
+  .card-header{padding:12px 14px;font-size:.9rem}
+  .chart-box,.chart-box.tall{height:230px}
+  .card-body .small.text-muted.mt-2{font-size:.68rem;margin-top:.5rem!important}
+  .ins-list li{padding:8px 10px}.reko{font-size:.8rem}
+  .btn{min-height:40px}.btn-sm{min-height:36px}
+  .rank{width:28px;height:28px;font-size:.78rem}
+}
+.bulk-bar{display:flex;align-items:center;gap:8px;background:#EAF1FF;border-bottom:1px solid #D5E3FF;padding:10px 20px;color:#0B2F68}
+.bulk-bar span{margin-right:auto}
+.table-hover>tbody>tr.table-active>*{background:#E3EDFF}
+.form-check-input{width:1.1rem;height:1.1rem;cursor:pointer}
+@media(max-width:575.98px){.bulk-bar{padding:8px 12px;flex-wrap:wrap}}
 @page{size:A4 landscape;margin:0}
 @media print{
   html,body{background:#fff!important}
@@ -46,12 +216,9 @@ body:not(.canedit) .aksi{display:none!important}
   #laporan .card{box-shadow:none;border:0}
   #laporan .card-body{padding:0!important}
   .table-responsive{overflow:visible!important}
-  #lapBody{font-size:11px}
-  #lapBody h5{font-size:15px}
-  #lapBody hr{margin:6px 0}
+  #lapBody{font-size:11px}#lapBody h5{font-size:15px}#lapBody hr{margin:6px 0}
   #lapBody .mb-3,#lapBody .mb-4{margin-bottom:6px!important}
-  #lapBody .col-6.col-md-3{flex:0 0 25%;max-width:25%}
-  #lapBody .fs-4{font-size:15px!important}
+  #lapBody .col-6.col-md-3{flex:0 0 25%;max-width:25%}#lapBody .fs-4{font-size:15px!important}
   #lapBody table{width:100%;font-size:10px;margin-bottom:6px!important}
   #lapBody th,#lapBody td{padding:3px 5px!important}
   #lapBody td:nth-child(2),#lapBody td:nth-child(8){white-space:nowrap}
@@ -77,39 +244,42 @@ body:not(.canedit) .aksi{display:none!important}
   </form>
 </div>
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><i class="bi bi-gear-wide-connected"></i><div><b>SAW Restock</b><small>PT Tanindo Minero Perkasa</small></div></div>
+  <div class="brand"><i data-lucide="anchor"></i><div><b>SAW Restock</b><small>PT Tanindo Minero Perkasa</small></div></div>
   <nav class="nav flex-column">
-    <a class="nav-link active" data-page="dash"><i class="bi bi-speedometer2"></i> Dashboard</a>
-    <a class="nav-link" data-page="data"><i class="bi bi-box-seam"></i> Data Spare Part</a>
-    <a class="nav-link" data-page="kriteria"><i class="bi bi-sliders"></i> Kriteria &amp; Bobot</a>
-    <a class="nav-link" data-page="hitung"><i class="bi bi-bar-chart-steps"></i> Perhitungan SAW</a>
-    <a class="nav-link" data-page="proses"><i class="bi bi-calculator"></i> Proses SAW</a>
-    <a class="nav-link" data-page="hasil"><i class="bi bi-trophy"></i> <span>Hasil Penentuan Sparepart Prioritas</span></a>
-    <a class="nav-link" data-page="laporan"><i class="bi bi-file-earmark-text"></i> Laporan</a>
+    <a class="nav-link active" data-page="dash"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <a class="nav-link" data-page="data"><i data-lucide="package"></i> Data Spare Part</a>
+    <a class="nav-link" data-page="kriteria"><i data-lucide="sliders-horizontal"></i> Kriteria &amp; Bobot</a>
+    <a class="nav-link" data-page="hitung"><i data-lucide="calculator"></i> Perhitungan SAW</a>
+    <a class="nav-link" data-page="proses"><i data-lucide="workflow"></i> Proses SAW</a>
+    <a class="nav-link" data-page="hasil"><i data-lucide="trophy"></i> <span>Hasil Penentuan Sparepart Prioritas</span></a>
+    <a class="nav-link" data-page="laporan"><i data-lucide="file-text"></i> Laporan</a>
   </nav>
-  <button class="btn btn-sm btn-outline-light m-3 mt-auto adm" onclick="resetData()"><i class="bi bi-arrow-counterclockwise"></i> Reset data contoh</button>
+  <button class="btn btn-sm btn-outline-light m-3 mt-auto adm" onclick="resetData()"><i data-lucide="rotate-ccw"></i> Reset data contoh</button>
 </aside>
 
 <main class="content">
   <header class="topbar">
     <button class="btn btn-light d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show')"><i class="bi bi-list"></i></button>
-    <h5 id="judul" class="mb-0">Dashboard</h5>
-    <span class="text-muted small ms-auto d-none d-md-inline" id="tgl"></span>
-    <div class="d-flex align-items-center gap-2 ms-auto ms-md-3"><div class="text-end lh-1"><b id="uNama" class="small"></b><br><small class="text-muted text-capitalize" id="uRole"></small></div><button class="btn btn-outline-danger btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Keluar</button></div>
+    <button class="btn btn-light d-none d-lg-inline-flex" title="Ciutkan menu" onclick="document.body.classList.toggle('collapsed')"><i class="bi bi-layout-sidebar-inset"></i></button>
+    <div class="me-auto"><h5 id="judul" class="mb-0">Dashboard</h5><div class="subjudul d-none d-sm-block">Selamat datang di sistem SAW Restock</div></div>
+    <span class="clock d-none d-md-flex" id="tgl"></span>
+    <div class="dropdown"><button class="profile dropdown-toggle" data-bs-toggle="dropdown"><span class="avatar" id="uAva">A</span><span class="d-none d-sm-block text-start lh-1"><b id="uNama"></b><br><small id="uRole" class="text-capitalize"></small></span></button>
+      <ul class="dropdown-menu dropdown-menu-end"><li><span class="dropdown-item-text small text-muted">Akun aktif</span></li><li><button class="dropdown-item text-danger" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></li></ul></div>
   </header>
 
   <section id="dash" class="page">
+    <div id="alertStok"></div>
     <div class="row g-3 mb-3" id="stats"></div>
-    <div class="card mb-3">
-      <div class="card-header d-flex align-items-center flex-wrap gap-2">Tren pergerakan barang (keluar &amp; masuk)
+    <div class="row g-3 mb-3"><div class="col-xl-8"><div class="card h-100">
+      <div class="card-header d-flex align-items-center flex-wrap gap-2">Tren Pergerakan Barang (Keluar &amp; Masuk)
         <div class="ms-auto d-flex align-items-center gap-2"><label class="small text-muted mb-0" for="periode">Periode</label>
           <select id="periode" class="form-select form-select-sm w-auto" onchange="renderTren()">
-            <option value="tahunan">Tahunan</option><option value="bulanan" selected>Bulanan</option><option value="mingguan">Mingguan</option></select></div></div>
-      <div class="card-body"><canvas id="trenChart" height="80"></canvas>
+            <option value="7">7 Hari</option><option value="30" selected>30 Hari</option><option value="90">3 Bulan</option><option value="365">1 Tahun</option></select><button class="btn btn-outline-secondary btn-sm" title="Ekspor grafik" onclick="exportChart()"><i class="bi bi-download"></i></button></div></div>
+      <div class="card-body"><div class="chart-box"><canvas id="trenChart"></canvas></div>
         <div class="small text-muted mt-2">Catatan: data riwayat masih simulasi (diturunkan dari jumlah pengeluaran tiap barang). Ganti dengan data transaksi asli saat terhubung ke database.</div></div>
-    </div>
+    </div></div><div class="col-xl-4"><div class="card h-100 insight" id="insight"></div></div></div>
     <div class="row g-3">
-      <div class="col-xl-7"><div class="card h-100"><div class="card-header">Skor prioritas restock (V)</div><div class="card-body"><canvas id="chart" height="150"></canvas></div></div></div>
+      <div class="col-xl-7"><div class="card h-100"><div class="card-header">Skor prioritas restock (V)</div><div class="card-body"><div class="chart-box tall"><canvas id="chart"></canvas></div></div></div></div>
       <div class="col-xl-5"><div class="card h-100"><div class="card-header">Top 5 prioritas restock</div><div class="table-responsive"><table class="table align-middle mb-0"><tbody id="top5"></tbody></table></div></div></div>
     </div>
     <div class="row g-3 mt-0" id="detail"></div>
@@ -118,7 +288,14 @@ body:not(.canedit) .aksi{display:none!important}
   <section id="data" class="page d-none">
     <div class="card">
       <div class="card-header d-flex align-items-center">Data spare part &amp; nilai kriteria
-        <button class="btn btn-primary btn-sm ms-auto aksi" onclick="bukaForm()"><i class="bi bi-plus-lg"></i> Tambah</button></div>
+        <div class="input-group input-group-sm w-auto ms-auto"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input id="cari" class="form-control" placeholder="Cari kode / nama..." oninput="renderData()"></div>
+        <button class="btn btn-outline-secondary btn-sm aksi" title="Unduh template Excel" onclick="unduhTemplate()"><i class="bi bi-download"></i><span class="d-none d-md-inline"> Template</span></button>
+        <button class="btn btn-outline-success btn-sm aksi" onclick="pilihImport()"><i class="bi bi-file-earmark-excel"></i> Import Excel</button>
+        <input type="file" id="fileImport" class="d-none" accept=".xlsx,.xls,.csv" onchange="bacaImport(this)">
+        <button class="btn btn-primary btn-sm aksi" onclick="bukaForm()"><i class="bi bi-plus-lg"></i> Tambah</button></div>
+      <div id="bulkBar" class="bulk-bar d-none aksi"><span><b id="bulkN">0</b> data dipilih</span>
+        <button class="btn btn-sm btn-light" onclick="terpilih.clear(); renderData()">Batal pilih</button>
+        <button class="btn btn-sm btn-danger" onclick="hapusMassal()"><i class="bi bi-trash"></i> Hapus terpilih</button></div>
       <div class="table-responsive"><table class="table table-hover align-middle mb-0 small"><thead id="thData"></thead><tbody id="tbData"></tbody></table></div>
     </div>
   </section>
@@ -135,12 +312,12 @@ body:not(.canedit) .aksi{display:none!important}
   </section>
 
   <section id="hitung" class="page d-none">
-    <div class="card mb-3"><div class="card-header">Rumus Simple Additive Weighting (SAW)</div>
+    <!--<div class="card mb-3"><div class="card-header">Rumus Simple Additive Weighting (SAW)</div>
       <div class="card-body"><div class="row g-3 text-center">
         <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small mb-1">Normalisasi kriteria <b>benefit</b></div><div class="fs-5">r = x / <span class="text-nowrap">maks(x)</span></div></div></div>
         <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small mb-1">Normalisasi kriteria <b>cost</b></div><div class="fs-5">r = <span class="text-nowrap">min(x)</span> / x</div></div></div>
         <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small mb-1">Skor preferensi</div><div class="fs-5">V = &Sigma; (w &times; r)</div></div></div>
-      </div><div class="small text-muted mt-3">x = nilai kriteria, r = nilai normalisasi, w = bobot kriteria. Skor V terbesar berarti prioritas restock tertinggi. Untuk kriteria cost, nilai 0 dianggap kondisi terbaik (r = 1).</div></div></div>
+      </div><div class="small text-muted mt-3">x = nilai kriteria, r = nilai normalisasi, w = bobot kriteria. Skor V terbesar berarti prioritas restock tertinggi. Untuk kriteria cost, nilai 0 dianggap kondisi terbaik (r = 1).</div></div></div>-->
     <div class="card"><div class="card-header d-flex align-items-center flex-wrap gap-2">Rincian perhitungan per spare part
       <div class="ms-auto d-flex align-items-center gap-2"><label class="small text-muted mb-0" for="selPart">Spare part</label><select id="selPart" class="form-select form-select-sm w-auto" onchange="renderHitung()"></select></div></div>
       <div class="card-body" id="hitungBody"></div></div>
@@ -175,6 +352,11 @@ body:not(.canedit) .aksi{display:none!important}
   <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" onclick="simpanItem()">Simpan</button></div>
 </div></div></div>
 
+<div class="modal fade" id="modalKonfirm" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content text-center p-3">
+  <div class="mx-auto mb-2 konf-ico"><i class="bi bi-exclamation-triangle-fill"></i></div><h6 class="mb-1">Konfirmasi</h6><p class="small text-muted mb-3" id="kbMsg"></p>
+  <div class="d-flex gap-2"><button class="btn btn-light flex-fill" data-bs-dismiss="modal">Batal</button><button class="btn btn-danger flex-fill" onclick="kbCb && kbCb(); bootstrap.Modal.getInstance($('modalKonfirm')).hide()">Ya, lanjutkan</button></div></div></div></div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
@@ -203,7 +385,17 @@ const save = () => localStorage.setItem("saw_data", JSON.stringify(S));
 const $ = id => document.getElementById(id);
 const rp = n => "Rp " + Number(n).toLocaleString("id-ID");
 const f4 = n => n.toFixed(4);
-let chart, modal;
+function toast(m) { const t = document.createElement("div"); t.className = "toast-snack"; t.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> ' + m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
+const emptyRow = n => `<tr><td colspan="${n}"><div class="empty"><i class="bi bi-inbox"></i>Belum ada data yang cocok</div></td></tr>`;
+let chart, modal, kbCb;
+const terpilih = new Set();
+const goPage = p => document.querySelector('.sidebar .nav-link[data-page="' + p + '"]').click();
+function konfirmasi(m, cb) { kbCb = cb; $("kbMsg").textContent = m; bootstrap.Modal.getOrCreateInstance($("modalKonfirm")).show(); }
+function exportChart() { const a = document.createElement("a"); a.href = trenChart.toBase64Image(); a.download = "tren-pergerakan-barang.png"; a.click(); toast("Grafik diekspor."); }
+function countUp() { document.querySelectorAll("[data-count]").forEach(el => { const to = +el.dataset.count, t0 = performance.now(); (function f(t) { const p = Math.min((t - t0) / 700, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0); }); }
+const spark = n => { const c = ["#1463FF", "#F04452", "#FFAA24", "#7664F5"][n], pts = Array.from({length: 8}, (_, k) => 14 + Math.sin(k * 1.1 + n * 2) * 7 + rnd(k * 7 + n) * 5);
+  return `<svg class="spark" viewBox="0 0 70 28"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.map((y, k) => k * 10 + "," + y.toFixed(1)).join(" ")}"/></svg>`; };
+if (window.Chart) Chart.defaults.font.family = "Inter, Segoe UI, sans-serif";
 
 /* ---------- Perhitungan SAW ---------- */
 function hitung() {
@@ -238,7 +430,7 @@ function renderDash() {
     ["Di bawah stok minimum", bawahMin, "bi-graph-down-arrow", "#f6a609"],
     ["PO belum diterima", po, "bi-truck", "#4e73df"]
   ];
-  $("stats").innerHTML = cards.map(c => `<div class="col-sm-6 col-xl-3"><div class="card stat"><div class="ico" style="background:${c[3]}"><i class="bi ${c[2]}"></i></div><div><h3>${c[1]}</h3><small>${c[0]}</small></div></div></div>`).join("");
+  $("stats").innerHTML = cards.map((c, n) => `<div class="col-6 col-xl-3"><div class="card stat"><div class="ico" style="background:${c[3]}"><i class="bi ${c[2]}"></i></div><div class="flex-grow-1"><h3 data-count="${c[1]}">${c[1]}</h3><small>${c[0]}</small>${n > 0 && n < 3 ? `<em class="pct">${Math.round(c[1] / Math.max(it.length, 1) * 100)}% dari total</em>` : ""}</div>${spark(n)}</div></div>`).join("");
   $("top5").innerHTML = urut.slice(0, 5).map((o, n) => `<tr><td><span class="rank r${n+1}">${n+1}</span></td><td><b>${it[o.i].nama}</b><br><small class="text-muted">${it[o.i].kode}</small></td><td class="text-end"><span class="fs-5 fw-semibold">${it[o.i].c[0]}</span> <small class="text-muted">sisa stok</small><br>${badge(o.v)}</td></tr>`).join("");
   const box = (t, warna, ico, head, rows) => `<div class="col-xl-4"><div class="card h-100"><div class="card-header d-flex align-items-center"><i class="bi ${ico} me-2" style="color:${warna}"></i>${t}<span class="badge rounded-pill ms-auto" style="background:${warna}">${rows.length}</span></div>
     <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">${rows.length ? `<thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody>` : `<tbody><tr><td class="text-center text-muted py-4">Tidak ada data</td></tr></tbody>`}</table></div></div></div>`;
@@ -253,20 +445,31 @@ function renderDash() {
     box("Prioritas tinggi", "#e74a3b", "bi-exclamation-triangle", "<th>Spare part</th><th class='text-end'>Skor V</th>", rTinggi) +
     box("Di bawah stok minimum", "#f6a609", "bi-graph-down-arrow", "<th>Spare part</th><th class='text-end'>Sisa / Min</th>", rMin) +
     box("PO belum diterima", "#4e73df", "bi-truck", "<th>Spare part</th><th class='text-end'>Jumlah PO</th>", rPO);
+  const low = it.filter(x => x.c[0] < x.c[5]);
+  $("alertStok").innerHTML = low.length ? `<div class="banner"><div class="b-ico"><i data-lucide="siren"></i></div><div class="flex-grow-1"><b>${low.length} spare part di bawah stok minimum</b><div class="small">${low.slice(0, 3).map(x => x.nama).join(", ")}${low.length > 3 ? ", dan lainnya" : ""}. Segera lakukan restock.</div></div><button class="btn btn-light btn-sm" onclick="goPage('hasil')">Lihat Detail</button></div>` : "";
+  const kond = !low.length ? ["Aman", "success"] : low.length / it.length > .4 ? ["Kritis", "danger"] : ["Waspada", "warning"], need = it.filter((x, i) => V[i] >= 0.5 || x.c[0] < x.c[5]).length;
+  $("insight").innerHTML = `<div class="card-body d-flex flex-column"><div class="d-flex align-items-center mb-3"><b>Insight Sistem</b><span class="badge text-bg-${kond[1]} ms-auto">${kond[0]}</span></div>
+    <ul class="ins-list"><li><i data-lucide="package-check"></i><div><small>Kondisi persediaan</small><b>${it.length - low.length} dari ${it.length} barang aman</b></div></li>
+    <li><i data-lucide="shopping-cart"></i><div><small>Perlu restock</small><b>${need} spare part</b></div></li><li><i data-lucide="truck"></i><div><small>PO belum diterima</small><b>${po} pcs</b></div></li></ul>
+    <div class="reko"><small>Rekomendasi tindakan</small>${urut.length ? `Prioritaskan restock <b>${it[urut[0].i].nama}</b>${low.length ? ` dan tinjau ${low.length} barang di bawah stok minimum` : ""}.` : "Belum ada data."}</div>
+    <button class="btn btn-primary mt-auto" onclick="goPage('laporan')">Lihat Laporan</button></div>`;
+  countUp(); if (window.lucide) lucide.createIcons();
   const top = urut.slice(0, 8);
   if (chart) chart.destroy();
   chart = new Chart($("chart"), {
     type: "bar",
     data: {labels: top.map(o => it[o.i].nama), datasets: [{label: "Skor V", data: top.map(o => +o.v.toFixed(4)),
-      backgroundColor: top.map(o => ({danger:"#e74a3b", warning:"#f6a609", success:"#1cc88a"})[prioritas(o.v)[1]]), borderRadius: 6}]},
-    options: {indexAxis: "y", plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 1}}}
+      backgroundColor: top.map(o => ({danger:"#F04452", warning:"#FFAA24", success:"#16B982"})[prioritas(o.v)[1]]), borderRadius: 6}]},
+    options: {maintainAspectRatio: false, indexAxis: "y", plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 1}}}
   });
 }
 
 function renderData() {
-  $("thData").innerHTML = `<tr><th>#</th><th>Kode</th><th>Nama</th>${S.kr.map(k => `<th title="${k.nama}">${k.kode}</th>`).join("")}<th class="aksi">Aksi</th></tr>`;
-  $("tbData").innerHTML = S.items.map((x, i) => `<tr><td>${i+1}</td><td>${x.kode}</td><td class="fw-semibold">${x.nama}</td>${x.c.map((v, j) => `<td>${j === 4 ? rp(v) : v}</td>`).join("")}
-    <td class="text-nowrap aksi"><button class="btn btn-sm btn-outline-primary" onclick="bukaForm(${i})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="hapusItem(${i})"><i class="bi bi-trash"></i></button></td></tr>`).join("");
+  const q = ($("cari").value || "").toLowerCase();
+  $("thData").innerHTML = `<tr><th class="aksi"><input type="checkbox" class="form-check-input" id="cekSemua" title="Pilih semua" onchange="pilihSemua(this.checked)"></th><th>#</th><th>Kode</th><th>Nama</th>${S.kr.map(k => `<th title="${k.nama}">${k.kode}</th>`).join("")}<th class="aksi">Aksi</th></tr>`;
+  $("tbData").innerHTML = (S.items.some(x => (x.kode + " " + x.nama).toLowerCase().includes(q)) ? "" : emptyRow(15)) + S.items.map((x, i) => (x.kode + " " + x.nama).toLowerCase().includes(q) ?  `<tr class="${terpilih.has(x.id) ? "table-active" : ""}"><td class="aksi"><input type="checkbox" class="form-check-input" ${terpilih.has(x.id) ? "checked" : ""} onchange="cekItem(${x.id}, this.checked)"></td><td>${i+1}</td><td>${x.kode}</td><td class="fw-semibold">${x.nama}</td>${x.c.map((v, j) => `<td>${j === 4 ? rp(v) : v}</td>`).join("")}
+    <td class="text-nowrap aksi"><button class="btn btn-sm btn-outline-primary" onclick="bukaForm(${i})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="hapusItem(${i})"><i class="bi bi-trash"></i></button></td></tr>` : "").join("");
+  syncBulk();
 }
 
 function renderKriteria() {
@@ -281,16 +484,15 @@ function updTot() { const t = totBobot(), ok = Math.abs(t - 1) < 0.0001; $("totB
 function normBobot() { const t = totBobot(); if (!t) return; S.kr.forEach((k, j) => $("bb" + j).value = ((parseFloat($("bb" + j).value) || 0) / t).toFixed(4)); updTot(); }
 function resetBobot() {
   if (!isAdmin()) return;
-  if (!confirm("Kembalikan semua jenis dan bobot kriteria ke nilai awal (total bobot = 1)?")) return;
-  S.kr = KR0.map(k => ({...k}));
-  save(); renderAll();
-  alert("Jenis dan bobot kriteria sudah dikembalikan ke nilai awal.");
+  konfirmasi("Kembalikan semua jenis dan bobot kriteria ke nilai awal (total bobot = 1)?", () => {
+    S.kr = KR0.map(k => ({...k})); save(); renderAll(); toast("Bobot dan jenis kriteria dikembalikan ke nilai awal.");
+  });
 }
 function simpanKriteria() {
   if (!isAdmin()) return;
   if (Math.abs(totBobot() - 1) > 0.0001) return alert("Total bobot harus sama dengan 1. Klik 'Normalkan ke 1' atau perbaiki bobot.");
   S.kr.forEach((k, j) => { k.bobot = parseFloat($("bb" + j).value) || 0; k.jenis = $("jn" + j).value; });
-  save(); alert("Kriteria berhasil disimpan.");
+  save(); toast("Kriteria berhasil disimpan.");
 }
 
 function renderProses() {
@@ -310,7 +512,7 @@ function bukaForm(i = -1) {
   $("formBody").innerHTML = `<input type="hidden" id="fIdx" value="${i}">
     <div class="col-md-4"><label class="form-label small">Kode</label><input class="form-control" id="fKode" value="${x.kode}"></div>
     <div class="col-md-8"><label class="form-label small">Nama spare part</label><input class="form-control" id="fNama" value="${x.nama}"></div>` +
-    S.kr.map((k, j) => `<div class="col-md-4 col-6"><label class="form-label small">${k.kode} - ${k.nama}</label><input type="number" min="0" class="form-control" id="fc${j}" value="${x.c[j]}"></div>`).join("");
+    S.kr.map((k, j) => `<div class="col-12 col-sm-6 col-md-4"><label class="form-label small">${k.kode} - ${k.nama}</label><input type="number" min="0" class="form-control" id="fc${j}" value="${x.c[j]}"></div>`).join("");
   (modal = modal || new bootstrap.Modal($("modalForm"))).show();
 }
 function simpanItem() {
@@ -320,10 +522,10 @@ function simpanItem() {
   const c = S.kr.map((k, j) => Math.max(0, parseFloat($("fc" + j).value) || 0)), i = +$("fIdx").value;
   if (i >= 0) Object.assign(S.items[i], {kode, nama, c});
   else S.items.push({id: Date.now(), kode, nama, c});
-  save(); modal.hide(); renderAll();
+  save(); modal.hide(); renderAll(); toast("Data spare part tersimpan.");
 }
-function hapusItem(i) { if (canEdit() && confirm("Hapus " + S.items[i].nama + "?")) { S.items.splice(i, 1); save(); renderAll(); } }
-function resetData() { if (isAdmin() && confirm("Kembalikan ke data contoh? Perubahan Anda akan hilang.")) { localStorage.removeItem("saw_data"); location.reload(); } }
+function hapusItem(i) { if (canEdit()) konfirmasi("Hapus " + S.items[i].nama + "?", () => { S.items.splice(i, 1); save(); renderAll(); toast("Data spare part dihapus."); }); }
+function resetData() { if (isAdmin()) konfirmasi("Kembalikan ke data contoh? Perubahan Anda akan hilang.", () => { localStorage.removeItem("saw_data"); location.reload(); }); }
 
 /* ---------- Perhitungan SAW (rincian per spare part) ---------- */
 function renderHitung() {
@@ -343,7 +545,6 @@ function renderHitung() {
   $("hitungBody").innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle small mb-3">
     <thead><tr><th>Kriteria</th><th>Jenis</th><th class="text-end">Nilai (x)</th><th class="text-end">Acuan</th><th class="text-end">Rumus r</th><th class="text-end">r</th><th class="text-end">Bobot (w)</th><th class="text-end">w &times; r</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr class="table-light fw-bold"><td colspan="7" class="text-end">Skor V = &Sigma; (w &times; r)</td><td class="text-end">${f4(V[cur])}</td></tr></tfoot></table></div>
-    <div class="small text-muted mb-2">V = ${kr.map((k, j) => `(${k.bobot} &times; ${f4(R[cur][j])})`).join(" + ")} = <b>${f4(V[cur])}</b></div>
     <div class="d-flex flex-wrap gap-2 align-items-center"><span class="badge text-bg-dark fs-6">Peringkat ${rank[cur]} dari ${it.length}</span>${badge(V[cur])}<span class="small text-muted">${x.nama} (${x.kode})</span></div>`;
 }
 
@@ -364,28 +565,19 @@ function riwayat() {
   return out;
 }
 function renderTren() {
-  const mode = $("periode").value, data = riwayat(), now = new Date(), mon = senin(), bk = [];
-  let keyOf;
-  if (mode === "mingguan") {
-    keyOf = r => r.w;
-    for (let i = 11; i >= 0; i--) { const d = new Date(mon); d.setDate(d.getDate() - 7 * i); bk.push([i, d.toLocaleDateString("id-ID", {day: "numeric", month: "short"})]); }
-  } else if (mode === "bulanan") {
-    keyOf = r => r.d.getFullYear() * 12 + r.d.getMonth();
-    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); bk.push([d.getFullYear() * 12 + d.getMonth(), d.toLocaleDateString("id-ID", {month: "short", year: "2-digit"})]); }
-  } else {
-    keyOf = r => r.d.getFullYear();
-    for (let i = 2; i >= 0; i--) { const y = now.getFullYear() - i; bk.push([y, String(y)]); }
-  }
-  const sum = f => bk.map(b => data.filter(r => keyOf(r) === b[0]).reduce((s, r) => s + r[f], 0));
+  const N = +$("periode").value, data = riwayat(), wk = [], bk = [], now = new Date();
+  data.forEach(r => { wk[r.w] = wk[r.w] || {keluar: 0, masuk: 0}; wk[r.w].keluar += r.keluar; wk[r.w].masuk += r.masuk; });
+  const dm = d => d.toLocaleDateString("id-ID", {day: "numeric", month: "short"});
+  if (N <= 30) for (let i = N - 1; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); const w = wk[Math.floor(i / 7)];
+    bk.push([dm(d), Math.round(w.keluar / 7 * (0.6 + 0.8 * rnd(i * 13 + 1))), Math.round(w.masuk / 7 * (0.6 + 0.8 * rnd(i * 17 + 2)))]); }
+  else if (N === 90) for (let i = 12; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - 7 * i); bk.push([dm(d), wk[i].keluar, wk[i].masuk]); }
+  else for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), k = d.getFullYear() * 12 + d.getMonth(), rs = data.filter(r => r.d.getFullYear() * 12 + r.d.getMonth() === k);
+    bk.push([d.toLocaleDateString("id-ID", {month: "short", year: "2-digit"}), rs.reduce((s, r) => s + r.keluar, 0), rs.reduce((s, r) => s + r.masuk, 0)]); }
   if (trenChart) trenChart.destroy();
-  trenChart = new Chart($("trenChart"), {
-    type: "line",
-    data: {labels: bk.map(b => b[1]), datasets: [
-      {label: "Barang keluar", data: sum("keluar"), borderColor: "#e74a3b", backgroundColor: "rgba(231,74,59,.12)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#e74a3b"},
-      {label: "Barang masuk", data: sum("masuk"), borderColor: "#1cc88a", backgroundColor: "rgba(28,200,138,.12)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#1cc88a"}]},
-    options: {interaction: {mode: "index", intersect: false}, plugins: {legend: {position: "bottom"}},
-      scales: {y: {beginAtZero: true, title: {display: true, text: "Jumlah (pcs)"}}}}
-  });
+  const ds = (l, i, c) => ({label: l, data: bk.map(b => b[i]), borderColor: c, backgroundColor: c + "22", fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5});
+  trenChart = new Chart($("trenChart"), {type: "line", data: {labels: bk.map(b => b[0]), datasets: [ds("Barang masuk", 2, "#1463FF"), ds("Barang keluar", 1, "#FFAA24")]},
+    options: {maintainAspectRatio: false, interaction: {mode: "index", intersect: false}, plugins: {legend: {position: "bottom", labels: {usePointStyle: true}}},
+      scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: window.innerWidth < 768 ? 5 : 8, maxRotation: 0}}, y: {beginAtZero: true, title: {display: window.innerWidth >= 768, text: "Jumlah (pcs)"}}}}});
 }
 
 /* ---------- Hasil penentuan sparepart prioritas ---------- */
@@ -412,6 +604,66 @@ function renderHasil() {
       <td>${badge(x.v)}</td><td class="text-center ${x.status === "Aman" ? "" : "text-danger fw-semibold"}">${x.sisa} / ${x.min}${x.status === "Aman" ? "" : ' <i class="bi bi-exclamation-triangle-fill"></i>'}</td>
       <td class="text-center">${x.po}</td><td>${rek(x)}</td><td class="text-center fw-bold">${x.saran}</td></tr>`).join("")
       : `<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada spare part pada kategori ini.</td></tr>`) + `</tbody>`;
+}
+
+const headExcel = () => ["No", "Kode", "Nama Spare Part"].concat(S.kr.map(k => k.kode + " " + k.nama));
+const noXlsx = () => alert("Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+function unduhTemplate() {
+  if (!window.XLSX) return noXlsx();
+  const ws = XLSX.utils.aoa_to_sheet([headExcel(), [1, "SP-010", "Contoh spare part", 5, 12, 10, 7, 100000, 3, 20, 6, 10, 0]]);
+  ws["!cols"] = [{wch: 5}, {wch: 10}, {wch: 30}].concat(S.kr.map(() => ({wch: 18})));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data Spare Part");
+  XLSX.writeFile(wb, "template_import_spare_part.xlsx");
+}
+function pilihImport() { if (canEdit()) $("fileImport").click(); }
+function bacaImport(inp) {
+  const f = inp.files[0]; inp.value = "";
+  if (!f || !canEdit()) return;
+  if (!window.XLSX) return noXlsx();
+  const rd = new FileReader();
+  rd.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, {type: "array"});
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: ""});
+      const hd = (rows[0] || []).map(String), find = re => hd.findIndex(t => re.test(t));
+      const ik = find(/kode/i), im = find(/nama/i);
+      if (ik < 0 || im < 0) throw new Error("kolom 'Kode' dan 'Nama' tidak ditemukan. Gunakan template yang disediakan.");
+      const ic = S.kr.map((k, j) => { const i = find(new RegExp("^\\s*c" + (j + 1) + "(?!\\d)", "i")); if (i < 0) throw new Error("kolom C" + (j + 1) + " tidak ditemukan."); return i; });
+      const num = v => typeof v === "number" ? v : parseFloat(String(v).replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "")) || 0;
+      const list = []; let skip = 0;
+      rows.slice(1).forEach(r => {
+        const kode = String(r[ik]).trim(), nama = String(r[im]).trim();
+        if (!kode || !nama) { if (r.some(v => String(v).trim() !== "")) skip++; return; }
+        list.push({kode, nama, c: ic.map(i => Math.max(0, num(r[i])))});
+      });
+      if (!list.length) throw new Error("tidak ada baris data yang valid.");
+      const baru = list.filter(x => !S.items.some(y => y.kode === x.kode)).length;
+      konfirmasi(`Impor ${list.length} baris (${baru} baru, ${list.length - baru} memperbarui data berkode sama)${skip ? `, ${skip} baris tidak lengkap dilewati` : ""}?`, () => {
+        list.forEach((x, n) => { const y = S.items.find(z => z.kode === x.kode); if (y) { y.nama = x.nama; y.c = x.c; } else S.items.push({id: Date.now() + n, kode: x.kode, nama: x.nama, c: x.c}); });
+        save(); renderAll(); toast(list.length + " data berhasil diimpor.");
+      });
+    } catch (err) { alert("Gagal mengimpor file: " + err.message); }
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+/* ---------- Hapus massal ---------- */
+const visibleItems = () => { const q = ($("cari").value || "").toLowerCase(); return S.items.filter(x => (x.kode + " " + x.nama).toLowerCase().includes(q)); };
+function syncBulk() {
+  terpilih.forEach(id => { if (!S.items.some(x => x.id === id)) terpilih.delete(id); });
+  const vis = visibleItems(), n = vis.filter(x => terpilih.has(x.id)).length, c = $("cekSemua");
+  if (c) { c.checked = vis.length > 0 && n === vis.length; c.indeterminate = n > 0 && n < vis.length; }
+  $("bulkBar").classList.toggle("d-none", terpilih.size === 0);
+  $("bulkN").textContent = terpilih.size;
+}
+function cekItem(id, on) { if (!canEdit()) return; on ? terpilih.add(id) : terpilih.delete(id); renderData(); }
+function pilihSemua(on) { if (!canEdit()) return; visibleItems().forEach(x => on ? terpilih.add(x.id) : terpilih.delete(x.id)); renderData(); }
+function hapusMassal() {
+  if (!canEdit() || !terpilih.size) return;
+  konfirmasi("Hapus " + terpilih.size + " spare part terpilih? Tindakan ini tidak dapat dibatalkan.", () => {
+    const n = terpilih.size; S.items = S.items.filter(x => !terpilih.has(x.id)); terpilih.clear();
+    save(); renderAll(); toast(n + " data spare part dihapus.");
+  });
 }
 
 /* ---------- Laporan ---------- */
@@ -460,6 +712,7 @@ document.querySelectorAll(".sidebar .nav-link").forEach(a => a.addEventListener(
   document.querySelectorAll(".sidebar .nav-link").forEach(x => x.classList.toggle("active", x === a));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("d-none", p.id !== a.dataset.page));
   $("judul").textContent = JUDUL[a.dataset.page];
+  const pg = $(a.dataset.page); pg.classList.add("is-loading"); setTimeout(() => pg.classList.remove("is-loading"), 450);
   $("sidebar").classList.remove("show");
   if (a.dataset.page === "kriteria") renderKriteria();
   else renderAll();
@@ -479,7 +732,7 @@ function applyAuth() {
   document.body.classList.toggle("auth", !!u);
   document.body.classList.toggle("isadmin", isAdmin());
   document.body.classList.toggle("canedit", canEdit());
-  if (u) { $("uNama").textContent = u.nama; $("uRole").textContent = u.role; }
+  if (u) { $("uNama").textContent = u.nama; $("uAva").textContent = u.nama[0]; $("uRole").textContent = u.role; }
 }
 function doLogin(e) {
   e.preventDefault();
@@ -487,12 +740,19 @@ function doLogin(e) {
   if (!f) { $("lErr").classList.remove("d-none"); return false; }
   sessionStorage.setItem("saw_user", JSON.stringify({u: f.u, nama: f.nama, role: f.role}));
   $("lErr").classList.add("d-none"); $("lPass").value = "";
-  applyAuth(); renderAll();
+  applyAuth(); renderAll(); toast("Selamat datang, " + f.nama);
   return false;
 }
 function logout() { sessionStorage.removeItem("saw_user"); applyAuth(); }
+document.addEventListener("click", e => {
+  const s = $("sidebar");
+  if (s.classList.contains("show") && !s.contains(e.target) && !e.target.closest(".topbar .btn-light")) s.classList.remove("show");
+});
+const tick = () => $("tgl").textContent = new Date().toLocaleString("id-ID", {weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"});
+tick(); setInterval(tick, 30000);
 applyAuth();
 if (getUser()) renderAll();
+if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>
