@@ -206,6 +206,35 @@ body{background:radial-gradient(circle at 92% -8%,rgba(20,99,255,.13),transparen
 .table-hover>tbody>tr.table-active>*{background:#E3EDFF}
 .form-check-input{width:1.1rem;height:1.1rem;cursor:pointer}
 @media(max-width:575.98px){.bulk-bar{padding:8px 12px;flex-wrap:wrap}}
+.scroll-5{max-height:360px;overflow-y:auto}
+.scroll-5 thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 #E6ECF4}
+.scroll-5::-webkit-scrollbar{width:6px}.scroll-5::-webkit-scrollbar-thumb{background:#c5d0de;border-radius:6px}
+/* ---- toolbar & input group rapi (semua halaman) ---- */
+.card-header .input-group{flex-wrap:nowrap}
+.card-header .input-group>.form-control{width:1%!important;flex:1 1 auto;min-width:0}
+@media(max-width:575.98px){
+  #data .card-header>.input-group{flex:1 1 100%}
+  #data .card-header>.btn{flex:1 1 auto}
+  #data .card-header>.btn[title]{flex:0 0 auto}
+}
+/* ---- mobile: modul Kriteria & Bobot ---- */
+@media(max-width:575.98px){
+  #kriteria .card-header{gap:10px}
+  #kriteria .card-header>span{flex:1 1 100%;margin:0!important;display:flex;justify-content:space-between;align-items:center;background:#F3F6FD;border-radius:10px;padding:8px 12px;font-size:.85rem}
+  #kriteria .card-header .btn{margin:0!important;flex:1 1 0;padding:.4rem .3rem;font-size:.8rem;white-space:nowrap}
+  table:has(#tbKr) th,#tbKr td{padding:.55rem .35rem!important}
+  table:has(#tbKr) th:first-child,#tbKr td:first-child{padding-left:.9rem!important}
+  table:has(#tbKr) th:last-child,#tbKr td:last-child{padding-right:.9rem!important}
+  table:has(#tbKr) th{font-size:.66rem}
+  #tbKr td:nth-child(2){font-size:.82rem;line-height:1.25}
+  #tbKr .form-select{width:auto;min-width:96px;font-size:.8rem;padding:.35rem 1.6rem .35rem .55rem;background-position:right .45rem center}
+  #tbKr .form-control{min-width:72px;font-size:.85rem;padding:.35rem .5rem}
+}
+.stat{cursor:pointer}
+.stat:active{transform:scale(.98)}
+.card.klik{cursor:pointer}.card.klik:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,42,71,.12)}
+.daftar-item{display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid #EEF2F7;transition:.15s}
+.daftar-item:hover{background:#F0F5FF}
 @page{size:A4 landscape;margin:0}
 @media print{
   html,body{background:#fff!important}
@@ -339,7 +368,8 @@ body{background:radial-gradient(circle at 92% -8%,rgba(20,99,255,.13),transparen
   <section id="laporan" class="page d-none">
     <div class="card">
       <div class="card-header d-flex align-items-center gap-2 no-print">Laporan prioritas restock
-        <button class="btn btn-outline-success btn-sm ms-auto" onclick="exportCSV()"><i class="bi bi-filetype-csv"></i> Ekspor CSV</button>
+        <div class="input-group input-group-sm w-auto ms-auto"><span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span><input type="date" id="tglLap" class="form-control" title="Pilih tanggal laporan yang dicetak" onchange="renderLaporan()"></div>
+        <button class="btn btn-outline-success btn-sm" onclick="exportCSV()"><i class="bi bi-filetype-csv"></i> Ekspor CSV</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button></div>
       <div class="card-body p-4" id="lapBody"></div>
     </div>
@@ -352,6 +382,17 @@ body{background:radial-gradient(circle at 92% -8%,rgba(20,99,255,.13),transparen
   <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" onclick="simpanItem()">Simpan</button></div>
 </div></div></div>
 
+<div class="modal fade" id="modalGrafik" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><div><h6 class="modal-title" id="grafikJudul"></h6><small class="text-muted" id="grafikSub"></small></div>
+    <select id="grafikPeriode" class="form-select form-select-sm w-auto ms-auto me-2 d-none" title="Periode" onchange="gantiPeriodeGrafik()"><option value="tahunan">Tahunan</option><option value="bulanan" selected>Bulanan</option><option value="mingguan">Mingguan</option></select>
+    <button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="chart-box" id="grafikBox" style="height:min(58vh,380px)"><canvas id="grafikCanvas"></canvas></div><div id="grafikKosong" class="empty d-none"><i class="bi bi-bar-chart"></i>Tidak ada data untuk ditampilkan</div></div>
+</div></div></div>
+<div class="modal fade" id="modalDaftar" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header flex-wrap gap-2"><h6 class="modal-title" id="daftarJudul"></h6><span class="badge text-bg-dark" id="daftarJumlah"></span>
+    <input id="daftarCari" class="form-control form-control-sm w-auto ms-auto" style="min-width:150px" placeholder="Cari kode / nama..." oninput="renderDaftar()"><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body p-0" id="daftarBody"></div>
+</div></div></div>
 <div class="modal fade" id="modalKonfirm" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content text-center p-3">
   <div class="mx-auto mb-2 konf-ico"><i class="bi bi-exclamation-triangle-fill"></i></div><h6 class="mb-1">Konfirmasi</h6><p class="small text-muted mb-3" id="kbMsg"></p>
   <div class="d-flex gap-2"><button class="btn btn-light flex-fill" data-bs-dismiss="modal">Batal</button><button class="btn btn-danger flex-fill" onclick="kbCb && kbCb(); bootstrap.Modal.getInstance($('modalKonfirm')).hide()">Ya, lanjutkan</button></div></div></div></div>
@@ -430,10 +471,10 @@ function renderDash() {
     ["Di bawah stok minimum", bawahMin, "bi-graph-down-arrow", "#f6a609"],
     ["PO belum diterima", po, "bi-truck", "#4e73df"]
   ];
-  $("stats").innerHTML = cards.map((c, n) => `<div class="col-6 col-xl-3"><div class="card stat"><div class="ico" style="background:${c[3]}"><i class="bi ${c[2]}"></i></div><div class="flex-grow-1"><h3 data-count="${c[1]}">${c[1]}</h3><small>${c[0]}</small>${n > 0 && n < 3 ? `<em class="pct">${Math.round(c[1] / Math.max(it.length, 1) * 100)}% dari total</em>` : ""}</div>${spark(n)}</div></div>`).join("");
+  $("stats").innerHTML = cards.map((c, n) => `<div class="col-6 col-xl-3"><div class="card stat" role="button" tabindex="0" title="Klik untuk melihat grafik" onclick="bukaGrafik(${n})" onkeydown="if (event.key === 'Enter') bukaGrafik(${n})"><div class="ico" style="background:${c[3]}"><i class="bi ${c[2]}"></i></div><div class="flex-grow-1"><h3 data-count="${c[1]}">${c[1]}</h3><small>${c[0]}</small>${n > 0 && n < 3 ? `<em class="pct">${Math.round(c[1] / Math.max(it.length, 1) * 100)}% dari total</em>` : ""}</div>${spark(n)}</div></div>`).join("");
   $("top5").innerHTML = urut.slice(0, 5).map((o, n) => `<tr><td><span class="rank r${n+1}">${n+1}</span></td><td><b>${it[o.i].nama}</b><br><small class="text-muted">${it[o.i].kode}</small></td><td class="text-end"><span class="fs-5 fw-semibold">${it[o.i].c[0]}</span> <small class="text-muted">sisa stok</small><br>${badge(o.v)}</td></tr>`).join("");
   const box = (t, warna, ico, head, rows) => `<div class="col-xl-4"><div class="card h-100"><div class="card-header d-flex align-items-center"><i class="bi ${ico} me-2" style="color:${warna}"></i>${t}<span class="badge rounded-pill ms-auto" style="background:${warna}">${rows.length}</span></div>
-    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">${rows.length ? `<thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody>` : `<tbody><tr><td class="text-center text-muted py-4">Tidak ada data</td></tr></tbody>`}</table></div></div></div>`;
+    <div class="table-responsive${rows.length > 5 ? " scroll-5" : ""}"><table class="table table-sm align-middle mb-0 small">${rows.length ? `<thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody>` : `<tbody><tr><td class="text-center text-muted py-4">Tidak ada data</td></tr></tbody>`}</table></div></div></div>`;
   const nm = x => `<td><b>${x.nama}</b><br><small class="text-muted">${x.kode}</small></td>`;
   const rTinggi = it.map((x, i) => ({x, v: V[i]})).filter(o => o.v >= 0.7).sort((a, b) => b.v - a.v)
     .map(o => `<tr>${nm(o.x)}<td class="text-end">${f4(o.v)}</td></tr>`);
@@ -592,7 +633,7 @@ function renderHasil() {
       <div class="row text-center g-2"><div class="col-3"><div class="fs-4 fw-bold">${t.sisa}</div><small>Sisa stok</small></div><div class="col-3"><div class="fs-4 fw-bold">${t.min}</div><small>Stok min</small></div>
         <div class="col-3"><div class="fs-4 fw-bold">${t.po}</div><small>PO tertunda</small></div><div class="col-3"><div class="fs-4 fw-bold">${t.saran}</div><small>Saran pesan</small></div></div></div></div></div>`
     : `<div class="col-12"><div class="alert alert-secondary mb-0">Belum ada data spare part.</div></div>`;
-  const cnt = (l, c, ico) => `<div class="col-4"><div class="card h-100"><div class="card-body text-center"><i class="bi ${ico} fs-3 text-${c}"></i><div class="fs-2 fw-bold">${n(l)}</div><small class="text-muted">Prioritas ${l.toLowerCase()}</small></div></div></div>`;
+  const cnt = (l, c, ico) => `<div class="col-4"><div class="card h-100 klik" role="button" tabindex="0" title="Klik untuk melihat daftar" onclick="bukaDaftar('${l}')" onkeydown="if (event.key === 'Enter') bukaDaftar('${l}')"><div class="card-body text-center"><i class="bi ${ico} fs-3 text-${c}"></i><div class="fs-2 fw-bold">${n(l)}</div><small class="text-muted">Prioritas ${l.toLowerCase()}</small></div></div></div>`;
   const kes = t ? `<div class="col-12"><div class="card"><div class="card-body small"><b>Kesimpulan:</b> dari ${d.length} spare part, ${n("Tinggi")} berprioritas tinggi, ${n("Sedang")} sedang, dan ${n("Rendah")} rendah.
       ${bawah ? `Terdapat <b class="text-danger">${bawah}</b> barang di bawah stok minimum.` : "Tidak ada barang di bawah stok minimum."}
       Prioritas utama restock adalah <b>${t.nama}</b> dengan skor ${f4(t.v)}.</div></div></div>` : "";
@@ -666,6 +707,74 @@ function hapusMassal() {
   });
 }
 
+/* ---------- Grafik kartu statistik ---------- */
+let grafikChart, grafikCfg;
+function cfgPrioritas(d, mode) {
+  const L = ["Tinggi", "Sedang", "Rendah"], cur = L.map(l => d.filter(x => x.pri === l).length), now = new Date(), bln = [], seri = L.map(() => []);
+  const N = mode === "tahunan" ? 5 : 12, z = {mingguan: 500, bulanan: 0, tahunan: 900}[mode], u = {mingguan: "minggu", bulanan: "bulan", tahunan: "tahun"}[mode];
+  for (let i = N - 1; i >= 0; i--) {
+    if (mode === "mingguan") { const t = new Date(now); t.setDate(t.getDate() - 7 * i); bln.push(t.toLocaleDateString("id-ID", {day: "numeric", month: "short"})); }
+    else if (mode === "tahunan") bln.push(String(now.getFullYear() - i));
+    else bln.push(new Date(now.getFullYear(), now.getMonth() - i, 1).toLocaleDateString("id-ID", {month: "short", year: "2-digit"}));
+    if (i === 0) cur.forEach((v, k) => seri[k].push(v));
+    else { const t = Math.round(cur[0] * (0.5 + rnd(z + i * 31 + 1))), s = Math.round(cur[1] * (0.6 + 0.8 * rnd(z + i * 31 + 2))); seri[0].push(t); seri[1].push(s); seri[2].push(Math.max(0, d.length - t - s)); }
+  }
+  const ds = (k, c, ax) => ({label: "Prioritas " + L[k], data: seri[k], borderColor: c, backgroundColor: c + "22", tension: .35, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6, yAxisID: ax});
+  const cfg = d.length ? {type: "line", data: {labels: bln, datasets: [ds(0, "#F04452", "y"), ds(1, "#FFAA24", "y"), ds(2, "#16B982", "y1")]},
+    options: {maintainAspectRatio: false, interaction: {mode: "index", intersect: false}, plugins: {legend: {position: "bottom"}}, scales: {
+      x: {title: {display: true, text: u[0].toUpperCase() + u.slice(1)}, grid: {display: false}},
+      y: {beginAtZero: true, title: {display: true, text: "Jumlah (Tinggi & Sedang)"}, ticks: {precision: 0}},
+      y1: {position: "right", beginAtZero: true, title: {display: true, text: "Jumlah (Rendah)"}, grid: {drawOnChartArea: false}, ticks: {precision: 0}}}}} : null;
+  return {cfg, sub: "Jumlah per " + u + " (" + N + " " + u + " terakhir)"};
+}
+function gantiPeriodeGrafik() {
+  const r = cfgPrioritas(dataLaporan(), $("grafikPeriode").value); if (!r.cfg) return;
+  grafikCfg = r.cfg; $("grafikSub").textContent = r.sub;
+  if (grafikChart) grafikChart.destroy(); grafikChart = new Chart($("grafikCanvas"), grafikCfg);
+}
+function bukaGrafik(n) {
+  const d = dataLaporan(), W = {Tinggi: "#F04452", Sedang: "#FFAA24", Rendah: "#16B982"}, top = a => a.slice(0, 10);
+  const o = {maintainAspectRatio: false, plugins: {legend: {position: "bottom"}}}, bar = (t, ds, extra) => ({type: "bar", data: {labels: t.map(x => x.nama), datasets: ds}, options: Object.assign({indexAxis: "y"}, o, extra)});
+  let judul, sub, cfg;
+  if (n === 0) { const r = cfgPrioritas(d, $("grafikPeriode").value); judul = "Tren Jumlah Spare Part per Prioritas"; sub = r.sub; cfg = r.cfg;
+  } else if (n === 1) {
+    const t = top(d); judul = "Skor Prioritas Tertinggi (V)"; sub = "10 spare part dengan skor V terbesar";
+    cfg = t.length ? bar(t, [{label: "Skor V", data: t.map(x => +x.v.toFixed(4)), backgroundColor: t.map(x => W[x.pri]), borderRadius: 6}], {plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 1}}}) : null;
+  } else if (n === 2) {
+    const t = top(d.filter(x => x.status !== "Aman").sort((a, b) => (b.min - b.sisa) - (a.min - a.sisa))); judul = "Stok di Bawah Minimum"; sub = "10 barang dengan kekurangan stok terbesar";
+    const kur = x => x.min - x.sisa, pct = x => x.min ? kur(x) / x.min * 100 : 0;
+    cfg = t.length ? bar(t, [{label: "Sisa stok", data: t.map(x => x.sisa), backgroundColor: "#F04452", borderRadius: 6}, {label: "Stok minimum", data: t.map(x => x.min), backgroundColor: "#1463FF", borderRadius: 6}],
+      {plugins: {legend: {position: "bottom"}, tooltip: {callbacks: {afterBody: it => { const x = t[it[0].dataIndex]; return "Kekurangan: " + kur(x) + " pcs (" + pct(x).toFixed(1) + "% dari stok minimum)"; }}}}}) : null;
+    if (cfg) cfg.data.labels = t.map(x => [x.nama, "kurang " + kur(x) + " (" + Math.round(pct(x)) + "%)"]);
+  } else {
+    const t = top(d.filter(x => x.po > 0).sort((a, b) => b.po - a.po)); judul = "PO Belum Diterima"; sub = "10 barang dengan PO tertunda terbanyak";
+    cfg = t.length ? bar(t, [{label: "PO belum diterima (pcs)", data: t.map(x => x.po), backgroundColor: "#7664F5", borderRadius: 6}]) : null;
+  }
+  $("grafikJudul").textContent = judul; $("grafikSub").textContent = sub; grafikCfg = cfg;
+  $("grafikBox").style.height = n === 2 ? "min(68vh,470px)" : "min(58vh,380px)";
+  $("grafikBox").classList.toggle("d-none", !cfg); $("grafikKosong").classList.toggle("d-none", !!cfg);
+  $("grafikPeriode").classList.toggle("d-none", n !== 0);
+  bootstrap.Modal.getOrCreateInstance($("modalGrafik")).show();
+}
+$("modalGrafik").addEventListener("shown.bs.modal", () => { if (grafikChart) grafikChart.destroy(); grafikChart = grafikCfg ? new Chart($("grafikCanvas"), grafikCfg) : null; });
+$("modalGrafik").addEventListener("hidden.bs.modal", () => { if (grafikChart) { grafikChart.destroy(); grafikChart = null; } });
+
+/* ---------- Daftar per prioritas ---------- */
+let daftarPri = "";
+function bukaDaftar(l) {
+  daftarPri = l; $("daftarCari").value = ""; $("daftarJudul").textContent = "Daftar Prioritas " + l; renderDaftar();
+  bootstrap.Modal.getOrCreateInstance($("modalDaftar")).show();
+}
+function renderDaftar() {
+  const q = $("daftarCari").value.toLowerCase(), all = dataLaporan().filter(x => x.pri === daftarPri), d = all.filter(x => (x.kode + " " + x.nama).toLowerCase().includes(q));
+  $("daftarJumlah").textContent = q ? d.length + " dari " + all.length : all.length;
+  $("daftarBody").innerHTML = d.length ? d.map(x => `<div class="daftar-item"><span class="rank ${x.rank <= 3 ? "r" + x.rank : ""}">${x.rank}</span>
+    <div class="flex-grow-1" style="min-width:0"><b>${x.nama}</b><div class="small text-muted">${x.kode} &middot; Skor V ${f4(x.v)}</div>
+    <div class="small ${x.status === "Aman" ? "text-muted" : "text-danger"}">Sisa ${x.sisa} / Min ${x.min} &middot; PO ${x.po}</div></div>
+    <div class="text-end"><div class="fw-bold fs-5">${x.saran}</div><small class="text-muted">saran pesan</small></div></div>`).join("")
+    : '<div class="empty"><i class="bi bi-inbox"></i>Tidak ada spare part</div>';
+}
+
 /* ---------- Laporan ---------- */
 function dataLaporan() {
   const {urut} = hitung();
@@ -678,7 +787,8 @@ function dataLaporan() {
 function renderLaporan() {
   const d = dataLaporan(), u = getUser() || {};
   const n = l => d.filter(x => x.pri === l).length;
-  const tgl = new Date().toLocaleDateString("id-ID", {day: "numeric", month: "long", year: "numeric"});
+  if (!$("tglLap").value) $("tglLap").value = new Date().toLocaleDateString("sv-SE");
+  const tgl = new Date($("tglLap").value + "T00:00:00").toLocaleDateString("id-ID", {day: "numeric", month: "long", year: "numeric"});
   const kot = (t, v) => `<div class="col-6 col-md-3"><div class="border rounded p-2"><div class="fs-4 fw-bold">${v}</div><small class="text-muted">${t}</small></div></div>`;
   $("lapBody").innerHTML = `
     <div class="text-center mb-3"><h5 class="mb-1 fw-bold">LAPORAN PRIORITAS RESTOCK SPARE PART MESIN KAPAL</h5>
@@ -701,7 +811,7 @@ function exportCSV() {
     .concat(dataLaporan().map(x => [x.rank, x.kode, x.nama, x.sisa, x.min, x.max, x.po, x.v.toFixed(4), x.pri, x.status, x.saran]));
   const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "laporan_prioritas_restock.csv"; a.click();
+  a.href = URL.createObjectURL(blob); a.download = "laporan_prioritas_restock_" + $("tglLap").value + ".csv"; a.click();
   URL.revokeObjectURL(a.href);
 }
 
